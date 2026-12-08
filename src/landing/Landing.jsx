@@ -45,7 +45,7 @@ const Landing = () => (
 
     <section id="faq" aria-labelledby="faq-heading" className="py-24 px-5 sm:px-8 scroll-mt-16">
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <h2 id="faq-heading" className="lg:col-span-4 font-display font-bold tracking-[-0.03em] text-[clamp(2.2rem,4vw,3.25rem)] leading-[1.02]">
+        <h2 id="faq-heading" className="lg:col-span-4 font-extrabold tracking-tight text-[clamp(2.2rem,4vw,3.25rem)] leading-[1.02]">
           Questions about the suite
         </h2>
         <div className="lg:col-span-8 border-b border-ink/15">
@@ -57,7 +57,7 @@ const Landing = () => (
     <section aria-labelledby="contact-heading" className="bg-ink text-white py-20 px-5 sm:px-8">
       <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
         <div className="max-w-2xl">
-          <h2 id="contact-heading" className="font-display font-bold tracking-[-0.03em] text-[clamp(2rem,4vw,3rem)] leading-[1.05]">
+          <h2 id="contact-heading" className="font-extrabold tracking-tight text-[clamp(2rem,4vw,3rem)] leading-[1.05]">
             Building something for your shop, cooperative or community?
           </h2>
           <p className="mt-4 text-lg text-white/75">

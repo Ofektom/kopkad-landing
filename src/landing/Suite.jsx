@@ -54,35 +54,28 @@ const follow = (e, product) => {
   }
 };
 
+/** Exclusion floats that keep text inside a slanted panel (see .slant in index.css). */
+const SEGMENTS = [0, 1, 2, 3];
+const Slants = () => SEGMENTS.map((k) => (
+  <React.Fragment key={k}>
+    <span className={`slant slant-l slant-${k}`} aria-hidden="true" />
+    <span className={`slant slant-r slant-${k}`} aria-hidden="true" />
+  </React.Fragment>
+));
+
 /**
- * The home page's opening: the suite's name, then the products as one
- * full-width band of slanted panels (60° to the bottom edge), each in its
- * own colours. A panel opens the product's home page.
+ * The home page's opening. On wide screens the whole section is split by
+ * slanted lines (60° to the bottom edge) into the four products; the corner
+ * left at the top-left holds the title and the one at the bottom-right holds
+ * the suite's three words. Narrow screens stack the same pieces.
  */
 export const SuiteHero = () => (
-  <section id="suite" aria-labelledby="suite-heading" className="bg-mist pt-28 sm:pt-32 scroll-mt-16">
-    <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-12 sm:pb-16">
-      <h1
-        id="suite-heading"
-        className="lg:col-span-7 font-display font-extrabold text-ink tracking-[-0.045em] leading-[0.86] text-[clamp(4.25rem,13vw,11.5rem)]"
-      >
-        Kopkad{' '}
-        <br />
-        Suite
-      </h1>
-      <div className="lg:col-span-5 lg:pb-5 max-w-md">
-        <p className="text-lg sm:text-xl leading-relaxed text-ink/80">
-          Four products from one team in Uyo: for saving and growing money, running a cooperative,
-          getting your market shopping done, and keeping a pharmacy&apos;s shelf in order.
-        </p>
-        <p className="mt-5 text-base text-ink/70">
-          Questions? Write to{' '}
-          <a href={`mailto:${SUITE_CONTACT}`} className="font-semibold text-ink underline underline-offset-4 decoration-2 decoration-ink/30 hover:decoration-ink">
-            {SUITE_CONTACT}
-          </a>
-        </p>
-      </div>
-    </div>
+  <section id="suite" aria-labelledby="suite-heading" className="suite-hero scroll-mt-16">
+    <h1 id="suite-heading" className="suite-title font-extrabold text-ink tracking-tight leading-[0.9]">
+      Kopkad{' '}
+      <br />
+      Suite
+    </h1>
 
     <ul className="suite-band" aria-label="Products in the Kopkad Suite">
       {SUITE_PRODUCTS.map((p, i) => (
@@ -93,31 +86,37 @@ export const SuiteHero = () => (
           style={{ background: p.colors.bg, '--i': i }}
         >
           <div className="suite-panel-flow">
-            {/* Text follows the slanted edges (shape-outside on these two floats). */}
-            <span className="slant-l" aria-hidden="true" />
-            <span className="slant-r" aria-hidden="true" />
+            <Slants />
             <a
               href={p.href}
               onClick={(e) => follow(e, p)}
               aria-label={p.name}
               className="suite-panel-link inline-block focus:outline-none"
             >
-              <SuiteLogo product={p} size={40} />
+              <SuiteLogo product={p} size={36} />
             </a>
-            <p className="mt-3 text-[1.05rem] leading-snug font-medium">{p.short}</p>
-            <p className="mt-3 text-sm flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Status product={p} />
+            <p className="mt-3 text-[0.98rem] leading-snug font-medium">{p.short}</p>
+            <p className="mt-3 text-sm">
               {isExternal(p.href) && (
                 <span className="font-semibold underline underline-offset-4 decoration-white/40 group-hover:decoration-white" aria-hidden="true">
                   {p.hrefLabel}
                 </span>
               )}
             </p>
+            <p className="mt-3"><Status product={p} /></p>
           </div>
-          <ArtCluster product={p} size={170} className="suite-panel-art" />
+          <ArtCluster product={p} size={200} className="suite-panel-art" />
         </li>
       ))}
     </ul>
+
+    <p className="suite-words font-extrabold text-ink tracking-tight leading-[1.02]">
+      Save.
+      <br />
+      Trade.
+      <br />
+      Thrive.
+    </p>
   </section>
 );
 
@@ -136,7 +135,7 @@ export const ProductSection = ({ product, flip = false }) => {
     <section
       id={p.section}
       aria-labelledby={`${p.section}-heading`}
-      className="product-section text-white scroll-mt-16"
+      className="py-24 text-white scroll-mt-16"
       style={{ background: p.colors.bg }}
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -145,7 +144,7 @@ export const ProductSection = ({ product, flip = false }) => {
             <SuiteLogo product={p} size={52} />
             <Status product={p} />
           </div>
-          <h2 id={`${p.section}-heading`} className="mt-8 font-display font-bold tracking-[-0.03em] leading-[1.02] text-[clamp(2.4rem,5vw,4rem)] max-w-[14ch]">
+          <h2 id={`${p.section}-heading`} className="mt-8 font-extrabold tracking-tight leading-[1.05] text-[clamp(2.25rem,4.5vw,3.5rem)] max-w-[16ch]">
             {p.tagline}
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-white/85 max-w-[60ch]">{p.overview}</p>

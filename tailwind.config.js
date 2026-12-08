@@ -8,10 +8,6 @@ export default {
         mist: '#e9efec',
         ink: '#0d262c',
       },
-      fontFamily: {
-        // Headlines only (src/main.jsx loads it); body text stays on the system face.
-        display: ['"Bricolage Grotesque Variable"', 'system-ui', 'sans-serif'],
-      },
     },
   },
   plugins: [],
