@@ -109,7 +109,8 @@ export const SUITE_PRODUCTS = [
     href: DOSEBOOKS_URL,
     hrefLabel: host(DOSEBOOKS_URL),
     section: 'dosebooks',
-    colors: { bg: '#312e81', accent: '#c7d2fe' },
+    // Dosebooks' own brand colours (dosebooks.kopkad.ng): plum and magenta; white text on the magenta button.
+    colors: { bg: '#321221', accent: '#961451', onAccent: '#ffffff' },
     overview: 'Know what is on your shelf and what is about to expire, and keep selling when the network is down.',
     offerings: [
       { title: 'Stock by batch', desc: 'Record every batch you receive, so you know what you have and where it came from.' },

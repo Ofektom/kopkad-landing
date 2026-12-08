@@ -52,14 +52,16 @@ export const RunnsWordmark = ({ size = 40, ink = '#ffffff', accent = '#25d366' }
 );
 
 // Placeholder mark until the pharmacy product has its own logo: a capsule.
-export const DosebooksLogo = ({ size = 40, name = 'Dosebooks', color = '#ffffff', accent = '#a5b4fc' }) => (
-  <span className="inline-flex items-center gap-2 font-extrabold" style={{ color, fontSize: size * 0.55, height: size }} role="img" aria-label={name}>
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <g transform="rotate(-40 20 20)">
-        <rect x="6" y="13" width="28" height="14" rx="7" fill="none" stroke={color} strokeWidth="3" />
-        <path d="M20 13 h7 a7 7 0 0 1 0 14 h-7 z" fill={accent} />
-      </g>
-    </svg>
+/** Dosebooks' own mark, as on dosebooks.kopkad.ng: "DB" on a magenta rounded square. */
+export const DosebooksLogo = ({ size = 40, name = 'Dosebooks', color = '#ffffff', accent = '#961451' }) => (
+  <span className="inline-flex items-center gap-2.5 font-extrabold" style={{ color, fontSize: size * 0.55, height: size }} role="img" aria-label={name}>
+    <span
+      aria-hidden="true"
+      className="inline-grid place-items-center font-bold"
+      style={{ width: size, height: size, borderRadius: size * 0.22, background: accent, color: '#ffffff', fontSize: size * 0.36, letterSpacing: '0.02em' }}
+    >
+      DB
+    </span>
     <span aria-hidden="true">{name}</span>
   </span>
 );
