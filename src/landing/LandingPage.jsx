@@ -13,8 +13,8 @@ export const MOVED_SECTIONS = {
   features: 'features',
   'wealth-builder': 'wealth-builder',
   'how-it-works': 'how-it-works',
-  merchants: 'business',
-  'field-agents': 'business',
+  merchants: 'merchants',
+  'field-agents': 'field-agents',
 };
 
 const LandingPage = () => {
