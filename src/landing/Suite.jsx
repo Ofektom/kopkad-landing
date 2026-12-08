@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 // The suite words' rounded font, Latin letters only, bundled with the site.
 import '@fontsource/m-plus-rounded-1c/latin-800.css';
@@ -29,15 +29,16 @@ const follow = (e, product) => {
 const WORDS = ['save', 'trade', 'thrive'];
 
 /** One product panel in the moving band. Copies after the first are hidden from assistive tech. */
-const Panel = ({ product: p, copy }) => (
+const Panel = ({ product: p, copy, on }) => (
   <li
     data-testid={copy ? undefined : `suite-${p.id}`}
-    className="suite-panel group text-white"
+    className={`suite-panel group text-white ${on ? 'is-on' : ''}`}
     style={{ background: p.colors.bg }}
     aria-hidden={copy || undefined}
     inert={copy || undefined}
   >
-    <div className="suite-panel-text">
+    <div className="suite-panel-body">
+      <div className="suite-panel-text">
         <a
           href={p.href}
           onClick={(e) => follow(e, p)}
@@ -45,28 +46,83 @@ const Panel = ({ product: p, copy }) => (
           tabIndex={copy ? -1 : undefined}
           className="suite-panel-link inline-block focus:outline-none"
         >
-          <SuiteLogo product={p} size={56} />
+          <SuiteLogo product={p} size={68} />
         </a>
         <p className="suite-panel-short font-semibold">{p.short}</p>
         {p.status !== 'live' && (
-          <p className="mt-3 text-[0.95rem]">
+          <p className="mt-3 text-base">
             <Status product={p} />
           </p>
         )}
+      </div>
+      <SuiteArt product={p} className="suite-panel-art" />
     </div>
-    <SuiteArt product={p} className="suite-panel-art" />
   </li>
 );
+
+const COUNT = SUITE_PRODUCTS.length;
+const REST_MS = 6000;
+const SLIDE_MS = 1200;
+
+/**
+ * Which slide the band is on, advancing every few seconds unless paused,
+ * hovered or focused, or the visitor prefers reduced motion. After the last
+ * product the track is showing its repeat set; it then jumps back to the
+ * start without animating, which looks the same.
+ */
+const useBandStep = (stopped) => {
+  const [step, setStep] = useState(0);
+  const [instant, setInstant] = useState(false);
+  const [perScreen, setPerScreen] = useState(2);
+  const [still, setStill] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => { setPerScreen(wide.matches ? 2 : 1); setStill(calm.matches); };
+    sync();
+    wide.addEventListener?.('change', sync);
+    calm.addEventListener?.('change', sync);
+    return () => { wide.removeEventListener?.('change', sync); calm.removeEventListener?.('change', sync); };
+  }, []);
+
+  useEffect(() => {
+    if (stopped || still) return undefined;
+    const id = setInterval(() => setStep((s) => s + 1), REST_MS);
+    return () => clearInterval(id);
+  }, [stopped, still]);
+
+  useEffect(() => {
+    if (step < COUNT) return undefined;
+    const id = setTimeout(() => { setInstant(true); setStep(0); }, SLIDE_MS + 50);
+    return () => clearTimeout(id);
+  }, [step]);
+
+  useEffect(() => {
+    if (!instant) return undefined;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setInstant(false)));
+    return () => cancelAnimationFrame(id);
+  }, [instant]);
+
+  return { step, instant, perScreen, still };
+};
 
 /**
  * The home page's opening, sized to fill the screen below the navbar: the
  * title and the suite's three words on top, then the products as a full-width
  * band of panels slanted at 60° to the bottom edge, drifting slowly to the
- * left. Hovering or focusing the band pauses it; the button beside the words
- * pauses it for touch and keyboard users.
+ * left one product at a time. Only the whole panels on screen show their
+ * content; the neighbours in the corners show just their colour. Hovering or
+ * focusing the band pauses it; the button beside the words pauses it for touch
+ * and keyboard users.
  */
 export const SuiteHero = () => {
   const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
+  const { step, instant, perScreen, still } = useBandStep(paused || held);
+  // Track positions: 0 is the lead copy, 1…COUNT the products, then the repeat set.
+  const isOn = (pos) => still || (pos > step && pos <= step + perScreen);
   return (
     <section id="suite" aria-labelledby="suite-heading" className="suite-hero scroll-mt-16">
       <div className="suite-top max-w-7xl mx-auto px-5 sm:px-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -96,12 +152,22 @@ export const SuiteHero = () => {
         </div>
       </div>
 
-      <div className={`suite-marquee ${paused ? 'is-paused' : ''}`}>
-        <ul className="suite-track" aria-label="Products in the Kopkad Suite">
-          {/* A copy of the last product fills the left edge, so the first one starts fully in view. */}
-          <Panel key="lead-copy" product={SUITE_PRODUCTS[SUITE_PRODUCTS.length - 1]} copy />
-          {SUITE_PRODUCTS.map((p) => <Panel key={p.id} product={p} />)}
-          {SUITE_PRODUCTS.map((p) => <Panel key={`${p.id}-copy`} product={p} copy />)}
+      <div
+        className="suite-marquee"
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
+        <ul
+          className={`suite-track ${instant ? 'is-instant' : ''}`}
+          style={{ transform: `translateX(calc(${-step} * var(--step)))` }}
+          aria-label="Products in the Kopkad Suite"
+        >
+          {/* A copy of the last product fills the left corner, so the first one starts fully in view. */}
+          <Panel key="lead-copy" product={SUITE_PRODUCTS[COUNT - 1]} copy on={isOn(0)} />
+          {SUITE_PRODUCTS.map((p, i) => <Panel key={p.id} product={p} on={isOn(i + 1)} />)}
+          {SUITE_PRODUCTS.map((p, i) => <Panel key={`${p.id}-copy`} product={p} copy on={isOn(COUNT + i + 1)} />)}
         </ul>
       </div>
     </section>

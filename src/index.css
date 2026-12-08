@@ -71,7 +71,7 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   /* 100cqw = the hero's width without the scrollbar (the hero is a size container) */
   --w: calc((100cqw - var(--o) - (var(--n) - 1) * var(--gap)) / var(--n));
   --step: calc(var(--w) + var(--gap));
-  --art: min(20rem, calc(var(--H) * 0.54));
+  --art: min(17rem, calc(var(--H) * 0.42));
   position: relative;
   flex: none;
   height: var(--H);
@@ -85,24 +85,13 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   margin: 0 0 0 calc(-1 * var(--step));
   padding: 0;
   list-style: none;
-  animation: suite-step 24s ease-in-out infinite;
+  transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.suite-marquee:hover .suite-track,
-.suite-marquee:focus-within .suite-track,
-.suite-marquee.is-paused .suite-track { animation-play-state: paused; }
+.suite-track.is-instant { transition: none; }
 @media (min-width: 1024px) { .suite-marquee { --n: 2; } }
 /* Below 1024px the words take their own row under the title (about 4rem with the gap). */
 @media (min-width: 768px) and (max-width: 1023px) {
   .suite-marquee { --H: max(18rem, calc(100svh - 4rem - 3.75rem - 2.12 * var(--title) - 4rem)); }
-}
-/* Rest on each product for about 5s, then slide one panel left; after four
-   steps the track shows its repeat set, which looks the same, and loops. */
-@keyframes suite-step {
-  0%, 20%   { transform: translateX(0); }
-  25%, 45%  { transform: translateX(calc(-1 * var(--step))); }
-  50%, 70%  { transform: translateX(calc(-2 * var(--step))); }
-  75%, 95%  { transform: translateX(calc(-3 * var(--step))); }
-  100%      { transform: translateX(calc(-4 * var(--step))); }
 }
 .suite-panel {
   position: relative;
@@ -113,60 +102,68 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   clip-path: polygon(var(--o) 0, 100% 0, calc(100% - var(--o)) 100%, 0 100%);
 }
 .suite-panel:first-child { margin-left: 0; }
-/* Text: top-left of the slice, clear of the slanted left edge (which leans in by
-   o × (1 − y/H) at height y, so starting at 0.92·o keeps the whole block inside). */
+/* Content, centred on the panel. The panel leans, so the centre line moves
+   right going up: the text block (upper part) is nudged right and the
+   illustration (lower part) left, each by its share of the lean. */
+.suite-panel-body {
+  position: absolute;
+  inset: 0;
+  left: calc(var(--o) * 0.5);
+  width: var(--w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem 1.5rem 1rem;
+  text-align: center;
+  transition: opacity 0.5s ease;
+}
+.suite-panel:not(.is-on) .suite-panel-body { opacity: 0; }
 .suite-panel-text {
-  position: absolute;
-  top: 1.5rem;
-  left: calc(var(--o) * 0.92 + 1rem);
-  /* ends before the panel's tail, the part that shows in the next screen's corner */
-  width: min(26rem, calc(var(--w) - var(--o) * 0.92 - 1.5rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(32rem, calc(var(--w) - var(--o) * 0.5));
+  transform: translateX(calc(var(--o) * 0.3));
 }
-/* Description size follows the band's height so the panel is filled, not sparse. */
+/* Description size follows the band's height. */
 .suite-panel-short {
-  margin: 1rem 0 0;
-  font-size: clamp(1.25rem, calc(var(--H) * 0.047), 1.6rem);
-  line-height: 1.25;
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.5rem, calc(var(--H) * 0.062), 2.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
 }
-/* Illustration: bottom-right of the slice, scaled to the band's height. */
 .suite-panel-art {
-  position: absolute;
+  flex: none;
   width: var(--art);
   height: auto;
-  bottom: 1rem;
-  left: calc(100% - var(--o) - var(--art) + 0.5rem);
+  transform: translateX(calc(var(--o) * -0.2));
   transition: transform 0.35s ease;
 }
-.suite-panel:hover .suite-panel-art { transform: translateY(-6px); }
+.suite-panel:hover .suite-panel-art { transform: translate(calc(var(--o) * -0.2), -6px); }
 /* The logo link covers the whole panel. */
 .suite-panel-link { width: max-content; }
 .suite-panel-link::after { content: ''; position: absolute; inset: 0; }
 .suite-panel:has(.suite-panel-link:focus-visible) { box-shadow: inset 0 0 0 4px #fff; }
 
-/* Phones: the panels stack as plain full-width sections with straight edges
-   and no motion. */
+/* Phones: the products stack as plain full-width sections with straight
+   edges and no motion, content centred. */
 @media (max-width: 767px) {
   .suite-hero { --title: 4.5rem; min-height: 0; }
   .suite-marquee { height: auto; overflow: visible; }
-  .suite-track { flex-direction: column; width: auto; margin-left: 0; animation: none; }
+  .suite-track { flex-direction: column; width: auto; margin-left: 0; transform: none !important; }
   .suite-panel[aria-hidden='true'] { display: none; }
-  .suite-panel {
-    width: auto;
-    height: auto;
-    min-height: 18rem;
-    margin: 0;
-    padding: 2rem 1.5rem;
-    clip-path: none;
-  }
-  .suite-panel-text { position: relative; top: auto; left: auto; width: auto; z-index: 1; }
-  .suite-panel-text > p { max-width: 58%; }
-  .suite-panel-short { font-size: 1.35rem; }
-  .suite-panel-art { width: 10rem; left: auto; right: 0.75rem; bottom: 1rem; top: auto; }
+  .suite-panel { width: auto; height: auto; margin: 0; clip-path: none; }
+  .suite-panel-body { position: static; width: auto; padding: 2.25rem 1.5rem 1.75rem; gap: 1.5rem; opacity: 1 !important; }
+  .suite-panel-text, .suite-panel-art { transform: none; }
+  .suite-panel-text { max-width: 22rem; }
+  .suite-panel-short { font-size: 1.5rem; }
+  .suite-panel-art { width: 13rem; }
   .suite-panel:hover .suite-panel-art { transform: none; }
   .suite-pause { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .suite-track { animation: none; }
+  .suite-track { transition: none; }
   .suite-marquee { overflow-x: auto; }
   .suite-pause { display: none; }
   .suite-panel-art { transition: none; }
