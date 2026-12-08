@@ -6,42 +6,92 @@
 body { margin: 0; font-family: system-ui, sans-serif; }
 
 /* ── Kopkad Suite hero (src/landing/Suite.jsx) ───────────────────────────────
-   Title and words on top; below, a full-width band of product panels. Each panel
-   is a parallelogram whose sides meet the bottom edge at 60°, so they lean by
-   --o = band height ÷ tan 60°. Neighbours overlap by o − gap so a thin strip of
-   the page shows between them. The track holds the products twice and drifts
-   left by one set, so the loop is seamless. The band's window is slanted the
-   same way at both ends; its corners hold the pause button and the product key. */
-.suite-hero { background: theme('colors.mist'); }
+   The whole section fits the screen below the 4rem navbar. The title size is
+   tied to both width and height (--title), so the top block's height is known
+   and the band takes exactly what is left (--H). Each panel is a parallelogram
+   whose sides meet the bottom edge at 60°, so they lean by --o = H ÷ tan 60°.
+   Neighbours overlap by o − gap so a thin strip of the page shows between
+   them. The track holds the products twice and drifts left one panel at a time and
+   loops seamlessly. The band runs edge to edge: only whole panels, with the
+   neighbours' slanted ends in the corners. */
+.suite-hero {
+  --title: min(10vw, 15svh);
+  container-type: inline-size;
+  background: theme('colors.mist');
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 4rem);
+  margin-top: 4rem;
+}
+.suite-top { width: 100%; padding-top: 2rem; padding-bottom: 1.75rem; }
+.suite-title { font-size: var(--title); line-height: 1.06; margin: 0; }
+.suite-words {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: 'M PLUS Rounded 1c', ui-rounded, 'SF Pro Rounded', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.5rem, min(3vw, 5.5svh), 3rem);
+  line-height: 1;
+  color: theme('colors.orange.600');
+}
+.suite-words li { display: flex; align-items: center; }
+.suite-dot {
+  width: 0.28em;
+  height: 0.28em;
+  margin: 0 0.45em;
+  border-radius: 9999px;
+  background: theme('colors.orange.500');
+  flex: none;
+}
+.suite-pause {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: theme('colors.ink');
+  color: #fff;
+}
+.suite-pause:focus-visible { outline: 3px solid theme('colors.orange.500'); outline-offset: 2px; }
 .suite-marquee {
-  --H: 27rem;
+  /* screen − navbar − top block (2rem + 2 title lines + 1.75rem) */
+  --H: max(18rem, calc(100svh - 4rem - 3.75rem - 2.12 * var(--title)));
   --o: calc(var(--H) * 0.57735);
   --gap: 6px;
-  --w: clamp(24rem, 40vw, 38rem);
-  --art: 15rem;
+  /* Panels per screen (--n): the band shows n whole panels; the previous
+     panel's slanted end fills the top-left corner and the next one's the
+     bottom-right, so every panel on screen is a full parallelogram. */
+  --n: 1;
+  /* 100cqw = the hero's width without the scrollbar (the hero is a size container) */
+  --w: calc((100cqw - var(--o) - (var(--n) - 1) * var(--gap)) / var(--n));
+  --step: calc(var(--w) + var(--gap));
+  --art: min(17rem, calc(var(--H) * 0.42));
   position: relative;
+  flex: none;
   height: var(--H);
-}
-.suite-window {
-  position: absolute;
-  inset: 0;
   overflow: hidden;
-  clip-path: polygon(var(--o) 0, 100% 0, calc(100% - var(--o)) 100%, 0 100%);
 }
 .suite-track {
   display: flex;
   height: 100%;
   width: max-content;
-  margin: 0;
+  /* the lead copy (last product) sits one step to the left, so its slanted end fills the top-left corner */
+  margin: 0 0 0 calc(-1 * var(--step));
   padding: 0;
   list-style: none;
-  animation: suite-drift 80s linear infinite;
+  transition: transform 1.2s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.suite-marquee:hover .suite-track,
-.suite-marquee:focus-within .suite-track,
-.suite-marquee.is-paused .suite-track { animation-play-state: paused; }
-@keyframes suite-drift {
-  to { transform: translateX(calc(-4 * (var(--w) + var(--gap)))); }
+.suite-track.is-instant { transition: none; }
+@media (min-width: 1024px) { .suite-marquee { --n: 2; } }
+/* Below 1024px the words take their own row under the title (about 4rem with the gap). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .suite-marquee { --H: max(18rem, calc(100svh - 4rem - 3.75rem - 2.12 * var(--title) - 4rem)); }
 }
 .suite-panel {
   position: relative;
@@ -52,82 +102,77 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   clip-path: polygon(var(--o) 0, 100% 0, calc(100% - var(--o)) 100%, 0 100%);
 }
 .suite-panel:first-child { margin-left: 0; }
-/* Text: top-left of the slice, clear of the slanted left edge (which leans in by
-   o × (1 − y/H) at height y, so starting at 0.92·o keeps the whole block inside). */
-.suite-panel-text {
+/* Content, centred on the panel. The panel leans, so the centre line moves
+   right going up: the text block (upper part) is nudged right and the
+   illustration (lower part) left, each by its share of the lean. */
+.suite-panel-body {
   position: absolute;
-  top: 2.5rem;
-  left: calc(var(--o) * 0.92 + 1rem);
-  width: min(22rem, calc(var(--w) - var(--o) * 0.45 - 2rem));
+  inset: 0;
+  left: calc(var(--o) * 0.5);
+  width: var(--w);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.75rem 1.5rem 1rem;
+  text-align: center;
+  transition: opacity 0.5s ease;
 }
-/* Illustration: bottom-right of the slice. */
+.suite-panel:not(.is-on) .suite-panel-body { opacity: 0; }
+.suite-panel-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: min(32rem, calc(var(--w) - var(--o) * 0.5));
+  transform: translateX(calc(var(--o) * 0.3));
+}
+/* Description size follows the band's height. */
+.suite-panel-short {
+  margin: 1.1rem 0 0;
+  font-size: clamp(1.5rem, calc(var(--H) * 0.062), 2.25rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
 .suite-panel-art {
-  position: absolute;
+  flex: none;
   width: var(--art);
   height: auto;
-  bottom: 1.25rem;
-  left: calc(100% - var(--o) - var(--art) + 0.5rem);
+  transform: translateX(calc(var(--o) * -0.2));
   transition: transform 0.35s ease;
 }
-.suite-panel:hover .suite-panel-art { transform: translateY(-6px); }
+.suite-panel:hover .suite-panel-art { transform: translate(calc(var(--o) * -0.2), -6px); }
 /* The logo link covers the whole panel. */
+.suite-panel-link { width: max-content; }
 .suite-panel-link::after { content: ''; position: absolute; inset: 0; }
 .suite-panel:has(.suite-panel-link:focus-visible) { box-shadow: inset 0 0 0 4px #fff; }
 
-/* Corners of the band's window: pause (top-left) and the product key (bottom-right). */
-.suite-pause {
-  position: absolute;
-  top: 0.9rem;
-  left: 1rem;
-  z-index: 2;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 9999px;
-  display: grid;
-  place-items: center;
-  background: theme('colors.ink');
-  color: #fff;
-}
-.suite-pause:focus-visible { outline: 3px solid theme('colors.orange.500'); outline-offset: 2px; }
-.suite-key {
-  position: absolute;
-  right: 1.25rem;
-  bottom: 1rem;
-  z-index: 2;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: theme('colors.ink');
-}
-
-/* Phones: a 60° band would leave too little of each panel on screen, so the
-   panels stack (no motion), separated by gentle slants. */
+/* Phones: the products stack as plain full-width sections with straight
+   edges and no motion: text on the left, illustration bottom-right. */
 @media (max-width: 767px) {
-  .suite-marquee { --s: 2.25rem; height: auto; }
-  .suite-window { position: static; clip-path: none; overflow: visible; }
-  .suite-track { flex-direction: column; width: auto; animation: none; }
+  .suite-hero { --title: 4.5rem; min-height: 0; }
+  .suite-marquee { height: auto; overflow: visible; }
+  .suite-track { flex-direction: column; width: auto; margin-left: 0; transform: none !important; }
   .suite-panel[aria-hidden='true'] { display: none; }
   .suite-panel {
     width: auto;
     height: auto;
-    min-height: 17rem;
-    margin-left: 0;
-    margin-top: calc(var(--gap) - var(--s));
-    padding: calc(var(--s) + 1.25rem) 1.5rem calc(var(--s) + 1.25rem);
-    clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%);
+    min-height: 18rem;
+    margin: 0;
+    padding: 2rem 1.5rem;
+    clip-path: none;
   }
-  .suite-panel:first-child { margin-top: 0; padding-top: 1.75rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--s)), 0 100%); }
-  .suite-panel-text { position: relative; top: auto; left: auto; width: 58%; z-index: 1; }
-  .suite-panel-art { width: 9.5rem; left: auto; right: 0.75rem; bottom: auto; top: 50%; transform: translateY(-50%); }
-  .suite-panel:hover .suite-panel-art { transform: translateY(-50%); }
-  .suite-pause, .suite-key { display: none; }
+  .suite-panel-body { position: static; display: block; width: auto; padding: 0; text-align: left; opacity: 1 !important; }
+  .suite-panel-text { position: relative; z-index: 1; display: block; max-width: none; transform: none; }
+  .suite-panel-text > p { max-width: 58%; }
+  .suite-panel-link { zoom: 0.82; }
+  .suite-panel-short { font-size: 1.35rem; line-height: 1.3; text-wrap: wrap; }
+  .suite-panel-art { position: absolute; width: 10rem; right: 0.75rem; bottom: 1rem; transform: none; }
+  .suite-panel:hover .suite-panel-art { transform: none; }
+  .suite-pause { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .suite-track { animation: none; }
-  .suite-window { overflow-x: auto; }
+  .suite-track { transition: none; }
+  .suite-marquee { overflow-x: auto; }
   .suite-pause { display: none; }
   .suite-panel-art { transition: none; }
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent, within } from '@testing-library/react';
+import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import Landing from '../landing/Landing';
 import { APP_URL, COOP_URL, RUNNS_URL, SUITE_PRODUCTS } from '../content/suite';
 
@@ -80,7 +80,29 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
     fireEvent.click(pause);
     expect(screen.getByRole('button', { name: 'Play the product band' })).toHaveAttribute('aria-pressed', 'true');
     const panels = document.querySelectorAll('.suite-panel');
-    expect(panels).toHaveLength(SUITE_PRODUCTS.length * 2);
-    expect([...panels].filter((li) => li.getAttribute('aria-hidden') === 'true')).toHaveLength(SUITE_PRODUCTS.length);
+    // each product once for screen readers, plus a hidden lead copy and a hidden repeat set
+    expect(panels).toHaveLength(SUITE_PRODUCTS.length * 2 + 1);
+    const hidden = [...panels].filter((li) => li.getAttribute('aria-hidden') === 'true');
+    expect(hidden).toHaveLength(SUITE_PRODUCTS.length + 1);
+    hidden.forEach((li) => expect(li).toHaveAttribute('inert'));
+  });
+
+  it('shows two whole products at a time and moves on one product every few seconds', () => {
+    vi.useFakeTimers();
+    try {
+      render(<Landing />);
+      const on = () => [...document.querySelectorAll('.suite-panel.is-on')].map((li) => li.textContent);
+      expect(on()).toHaveLength(2);
+      const first = on();
+      act(() => { vi.advanceTimersByTime(6000); });
+      expect(on()).toHaveLength(2);
+      expect(on()[0]).toBe(first[1]);
+      fireEvent.click(screen.getByRole('button', { name: 'Pause the product band' }));
+      const paused = on();
+      act(() => { vi.advanceTimersByTime(18000); });
+      expect(on()).toEqual(paused);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
