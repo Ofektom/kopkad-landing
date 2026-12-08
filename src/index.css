@@ -11,10 +11,12 @@ body { margin: 0; font-family: system-ui, sans-serif; }
    and the band takes exactly what is left (--H). Each panel is a parallelogram
    whose sides meet the bottom edge at 60°, so they lean by --o = H ÷ tan 60°.
    Neighbours overlap by o − gap so a thin strip of the page shows between
-   them. The track holds the products twice and drifts left by one set, so the
-   loop is seamless. The band runs edge to edge: only panels, no empty corners. */
+   them. The track holds the products twice and drifts left one panel at a time and
+   loops seamlessly. The band runs edge to edge: only whole panels, with the
+   neighbours' slanted ends in the corners. */
 .suite-hero {
   --title: min(10vw, 15svh);
+  container-type: inline-size;
   background: theme('colors.mist');
   display: flex;
   flex-direction: column;
@@ -62,7 +64,13 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   --H: max(18rem, calc(100svh - 4rem - 3.75rem - 2.12 * var(--title)));
   --o: calc(var(--H) * 0.57735);
   --gap: 6px;
-  --w: clamp(24rem, 40vw, 38rem);
+  /* Panels per screen (--n): the band shows n whole panels; the previous
+     panel's slanted end fills the top-left corner and the next one's the
+     bottom-right, so every panel on screen is a full parallelogram. */
+  --n: 1;
+  /* 100cqw = the hero's width without the scrollbar (the hero is a size container) */
+  --w: calc((100cqw - var(--o) - (var(--n) - 1) * var(--gap)) / var(--n));
+  --step: calc(var(--w) + var(--gap));
   --art: min(15rem, calc(var(--H) * 0.52));
   position: relative;
   flex: none;
@@ -73,17 +81,28 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   display: flex;
   height: 100%;
   width: max-content;
-  /* the lead copy sits off-screen; the first product's text starts 0.5rem in */
-  margin: 0 0 0 calc(0.5rem - var(--w) - var(--gap) - var(--o) * 0.92);
+  /* the lead copy (last product) sits one step to the left, so its slanted end fills the top-left corner */
+  margin: 0 0 0 calc(-1 * var(--step));
   padding: 0;
   list-style: none;
-  animation: suite-drift 80s linear infinite;
+  animation: suite-step 24s ease-in-out infinite;
 }
 .suite-marquee:hover .suite-track,
 .suite-marquee:focus-within .suite-track,
 .suite-marquee.is-paused .suite-track { animation-play-state: paused; }
-@keyframes suite-drift {
-  to { transform: translateX(calc(-4 * (var(--w) + var(--gap)))); }
+@media (min-width: 1024px) { .suite-marquee { --n: 2; } }
+/* Below 1024px the words take their own row under the title (about 4rem with the gap). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .suite-marquee { --H: max(18rem, calc(100svh - 4rem - 3.75rem - 2.12 * var(--title) - 4rem)); }
+}
+/* Rest on each product for about 5s, then slide one panel left; after four
+   steps the track shows its repeat set, which looks the same, and loops. */
+@keyframes suite-step {
+  0%, 20%   { transform: translateX(0); }
+  25%, 45%  { transform: translateX(calc(-1 * var(--step))); }
+  50%, 70%  { transform: translateX(calc(-2 * var(--step))); }
+  75%, 95%  { transform: translateX(calc(-3 * var(--step))); }
+  100%      { transform: translateX(calc(-4 * var(--step))); }
 }
 .suite-panel {
   position: relative;
@@ -100,7 +119,8 @@ body { margin: 0; font-family: system-ui, sans-serif; }
   position: absolute;
   top: 1.75rem;
   left: calc(var(--o) * 0.92 + 1rem);
-  width: min(22rem, calc(var(--w) - var(--o) * 0.45 - 2rem));
+  /* ends before the panel's tail, the part that shows in the next screen's corner */
+  width: min(22rem, calc(var(--w) - var(--o) * 0.92 - 1.5rem));
 }
 /* Illustration: bottom-right of the slice, scaled to the band's height. */
 .suite-panel-art {
