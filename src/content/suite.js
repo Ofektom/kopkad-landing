@@ -23,6 +23,7 @@ export const SUITE_CONTACT = 'support@kopkad.ng';
 export const APP_URL = import.meta.env.VITE_APP_URL || 'https://app.kopkad.ng';
 export const COOP_URL = import.meta.env.VITE_COOP_URL || 'https://cooperative.kopkad.ng';
 export const RUNNS_URL = import.meta.env.VITE_RUNNS_URL || 'https://runns.kopkad.ng';
+export const DOSEBOOKS_URL = import.meta.env.VITE_DOSEBOOKS_URL || 'https://dosebooks.kopkad.ng';
 
 const host = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
@@ -102,22 +103,21 @@ export const SUITE_PRODUCTS = [
     id: 'dosebooks',
     name: NAME_NEW_PRODUCT,
     tagline: 'Know what is on your shelf.',
-    short: 'Stock by batch and expiry alerts for pharmacies and shops.',
+    short: 'Inventory, offline point of sale and expiry control for pharmacies and shops.',
     audience: 'For pharmacies, patent medicine stores and shops',
-    status: 'soon',
-    statusLabel: 'Coming soon',
-    href: '#dosebooks',
+    status: 'live',
+    href: DOSEBOOKS_URL,
+    hrefLabel: host(DOSEBOOKS_URL),
     section: 'dosebooks',
     colors: { bg: '#312e81', accent: '#c7d2fe' },
-    overview: 'Know what is on your shelf and what is about to expire. Starting with shops in Akwa Ibom.',
+    overview: 'Know what is on your shelf and what is about to expire, and keep selling when the network is down.',
     offerings: [
       { title: 'Stock by batch', desc: 'Record every batch you receive, so you know what you have and where it came from.' },
       { title: 'Expiry alerts', desc: 'See what expires soon and sell it first, before it becomes a loss.' },
       { title: 'Low-stock alerts', desc: 'Know what to reorder before a customer asks for something you have run out of.' },
       { title: 'A counter that works offline', desc: 'Keep selling when the network is down; sales sync when it is back.' },
     ],
-    cta: 'Ask to be a pilot shop',
-    mail: `${NAME_NEW_PRODUCT} pilot`,
+    cta: `Visit ${NAME_NEW_PRODUCT}`,
   },
 ];
 
@@ -125,7 +125,7 @@ export const SUITE_PRODUCTS = [
 export const SUITE_FAQS = [
   {
     q: 'What is the Kopkad Suite?',
-    a: 'A family of products built by one team: Kopkad Wealth for personal money and merchants, CoopX for cooperative societies, Runns for market shopping, and a stock and expiry tool for pharmacies that is coming soon. Each product has its own site and account.',
+    a: 'A family of products built by one team: Kopkad Wealth for personal money and merchants, CoopX for cooperative societies, Runns for market shopping, and Dosebooks for pharmacy stock and expiry. Each product has its own site and account.',
   },
   {
     q: 'What is Kopkad Wealth?',

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, within, act } from '@testing-library/react';
 import Landing from '../landing/Landing';
-import { APP_URL, COOP_URL, RUNNS_URL, SUITE_PRODUCTS } from '../content/suite';
+import { APP_URL, COOP_URL, RUNNS_URL, DOSEBOOKS_URL, SUITE_PRODUCTS } from '../content/suite';
 
 describe('kopkad.ng home: the Kopkad Suite', () => {
   it('opens with the suite as the page heading', () => {
@@ -15,15 +15,15 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
     expect(within(tile('kopkad')).getByRole('link', { name: 'Kopkad Wealth' })).toHaveAttribute('href', APP_URL);
     expect(within(tile('coopx')).getByRole('link', { name: 'CoopX' })).toHaveAttribute('href', COOP_URL);
     expect(within(tile('runns')).getByRole('link', { name: 'Runns' })).toHaveAttribute('href', RUNNS_URL);
-    // No site yet: the pharmacy product scrolls to its section.
-    expect(within(tile('dosebooks')).getByRole('link', { name: 'Dosebooks' })).toHaveAttribute('href', '#dosebooks');
+    expect(within(tile('dosebooks')).getByRole('link', { name: 'Dosebooks' })).toHaveAttribute('href', DOSEBOOKS_URL);
   });
 
   it('labels only the products that are not open yet', () => {
     render(<Landing />);
     expect(within(screen.getByTestId('suite-runns')).getByText('Launching in Uyo')).toBeInTheDocument();
-    expect(within(screen.getByTestId('suite-dosebooks')).getByText('Coming soon')).toBeInTheDocument();
-    expect(within(screen.getByTestId('suite-kopkad')).queryByText(/coming soon|launching/i)).not.toBeInTheDocument();
+    for (const id of ['kopkad', 'coopx', 'dosebooks']) {
+      expect(within(screen.getByTestId(`suite-${id}`)).queryByText(/coming soon|launching/i)).not.toBeInTheDocument();
+    }
   });
 
   it('gives every product a section with its offerings and a way in', () => {
@@ -36,7 +36,7 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
     });
     expect(within(document.getElementById('kopkad')).getByRole('link', { name: 'Open Kopkad Wealth' })).toHaveAttribute('href', APP_URL);
     expect(within(document.getElementById('runns')).getByRole('link', { name: 'Become an agent' })).toHaveAttribute('href', `${RUNNS_URL}/become-an-agent`);
-    expect(within(document.getElementById('dosebooks')).getByRole('button', { name: 'Ask to be a pilot shop' })).toBeInTheDocument();
+    expect(within(document.getElementById('dosebooks')).getByRole('link', { name: 'Visit Dosebooks' })).toHaveAttribute('href', DOSEBOOKS_URL);
   });
 
   it('keeps Kopkad Wealth short here: its detail lives on the app home page', () => {
@@ -52,14 +52,6 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
   it('never calls held money "escrow"', () => {
     render(<Landing />);
     expect(document.body.textContent).not.toMatch(/escrow/i);
-  });
-
-  it('scrolls to the pharmacy section from its panel', () => {
-    render(<Landing />);
-    const section = document.getElementById('dosebooks');
-    section.scrollIntoView = vi.fn();
-    fireEvent.click(within(screen.getByTestId('suite-dosebooks')).getByRole('link', { name: 'Dosebooks' }));
-    expect(section.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
   });
 
   it('answers suite questions one at a time', () => {
