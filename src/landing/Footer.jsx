@@ -2,26 +2,22 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaTwitter, FaFacebookF, FaInstagram, FaLinkedinIn } from 'react-icons/fa';
 import { MapPin, Phone, Mail } from 'lucide-react';
-import { goToApp, goToSection } from '../utils/appNav';
+import { APP_URL, goToApp, goToSection } from '../utils/appNav';
+import { SUITE_PRODUCTS } from '../content/suite';
 
 const Footer = () => {
 
   const links = {
     Product: [
-      { label: 'Features',     action: () => goToSection('features') },
-      { label: 'Wealth Builder', action: () => goToSection('wealth-builder') },
+      { label: 'Kopkad Wealth features',      action: () => window.location.assign(`${APP_URL}/#features`) },
+      { label: 'Wealth Builder',       action: () => window.location.assign(`${APP_URL}/#wealth-builder`) },
       { label: 'Money Lessons (Blog)', action: () => window.location.assign('/blog') },
-      { label: 'How It Works', action: () => goToSection('how-it-works') },
-      { label: 'Pricing',      action: () => goToSection('pricing') },
-      { label: 'FAQ',          action: () => goToSection('faq') },
+      { label: 'Free resources',       action: () => window.location.assign('/resources') },
+      { label: 'FAQ',                  action: () => goToSection('faq') },
     ],
     Platform: [
-      { label: 'The Kopkad suite', action: () => goToSection('suite') },
-      { label: 'For Merchants',    action: () => goToSection('merchants') },
-      { label: 'For Field Agents', action: () => goToSection('field-agents') },
-      { label: 'Thrift Groups',    action: () => goToSection('field-agents') },
-      { label: 'For Cooperatives', action: () => goToSection('features') },
-      { label: 'For Individuals',  action: () => goToSection('features') },
+      { label: 'The Kopkad Suite', action: () => goToSection('suite') },
+      ...SUITE_PRODUCTS.map((p) => ({ label: p.name, action: () => goToSection(p.section) })),
     ],
     Account: [
       { label: 'Sign Up', action: () => goToApp('/signup') },
@@ -64,7 +60,7 @@ const Footer = () => {
               />
             </div>
             <p className="text-sm leading-relaxed max-w-xs">
-              Financial intelligence and wealth growth for Nigeria: plan every naira, save with interest, track your spending, and learn the habits that build wealth.
+              Financial intelligence and wealth growth for Nigeria: plan every naira, save with interest, track your spending, and learn the habits that build wealth. Home of the Kopkad Suite: Kopkad Wealth, CoopX, Runns and more.
             </p>
             <div className="flex gap-3 mt-5">
               {socials.map(({ icon: Icon, href }, idx) => (

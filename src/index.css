@@ -4,3 +4,131 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; }
+
+/* ── Kopkad Suite hero (src/landing/Suite.jsx) ───────────────────────────────
+   Title and words on top; below, a full-width band of product panels. Each panel
+   is a parallelogram whose sides meet the bottom edge at 60°, so they lean by
+   --o = band height ÷ tan 60°. Neighbours overlap by o − gap so a thin strip of
+   the page shows between them. The track holds the products twice and drifts
+   left by one set, so the loop is seamless. The band's window is slanted the
+   same way at both ends; its corners hold the pause button and the product key. */
+.suite-hero { background: theme('colors.mist'); }
+.suite-marquee {
+  --H: 27rem;
+  --o: calc(var(--H) * 0.57735);
+  --gap: 6px;
+  --w: clamp(24rem, 40vw, 38rem);
+  --art: 15rem;
+  position: relative;
+  height: var(--H);
+}
+.suite-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  clip-path: polygon(var(--o) 0, 100% 0, calc(100% - var(--o)) 100%, 0 100%);
+}
+.suite-track {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: suite-drift 80s linear infinite;
+}
+.suite-marquee:hover .suite-track,
+.suite-marquee:focus-within .suite-track,
+.suite-marquee.is-paused .suite-track { animation-play-state: paused; }
+@keyframes suite-drift {
+  to { transform: translateX(calc(-4 * (var(--w) + var(--gap)))); }
+}
+.suite-panel {
+  position: relative;
+  flex: none;
+  width: calc(var(--w) + var(--o));
+  height: 100%;
+  margin-left: calc(var(--gap) - var(--o));
+  clip-path: polygon(var(--o) 0, 100% 0, calc(100% - var(--o)) 100%, 0 100%);
+}
+.suite-panel:first-child { margin-left: 0; }
+/* Text: top-left of the slice, clear of the slanted left edge (which leans in by
+   o × (1 − y/H) at height y, so starting at 0.92·o keeps the whole block inside). */
+.suite-panel-text {
+  position: absolute;
+  top: 2.5rem;
+  left: calc(var(--o) * 0.92 + 1rem);
+  width: min(22rem, calc(var(--w) - var(--o) * 0.45 - 2rem));
+}
+/* Illustration: bottom-right of the slice. */
+.suite-panel-art {
+  position: absolute;
+  width: var(--art);
+  height: auto;
+  bottom: 1.25rem;
+  left: calc(100% - var(--o) - var(--art) + 0.5rem);
+  transition: transform 0.35s ease;
+}
+.suite-panel:hover .suite-panel-art { transform: translateY(-6px); }
+/* The logo link covers the whole panel. */
+.suite-panel-link::after { content: ''; position: absolute; inset: 0; }
+.suite-panel:has(.suite-panel-link:focus-visible) { box-shadow: inset 0 0 0 4px #fff; }
+
+/* Corners of the band's window: pause (top-left) and the product key (bottom-right). */
+.suite-pause {
+  position: absolute;
+  top: 0.9rem;
+  left: 1rem;
+  z-index: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: theme('colors.ink');
+  color: #fff;
+}
+.suite-pause:focus-visible { outline: 3px solid theme('colors.orange.500'); outline-offset: 2px; }
+.suite-key {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1rem;
+  z-index: 2;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: theme('colors.ink');
+}
+
+/* Phones: a 60° band would leave too little of each panel on screen, so the
+   panels stack (no motion), separated by gentle slants. */
+@media (max-width: 767px) {
+  .suite-marquee { --s: 2.25rem; height: auto; }
+  .suite-window { position: static; clip-path: none; overflow: visible; }
+  .suite-track { flex-direction: column; width: auto; animation: none; }
+  .suite-panel[aria-hidden='true'] { display: none; }
+  .suite-panel {
+    width: auto;
+    height: auto;
+    min-height: 17rem;
+    margin-left: 0;
+    margin-top: calc(var(--gap) - var(--s));
+    padding: calc(var(--s) + 1.25rem) 1.5rem calc(var(--s) + 1.25rem);
+    clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%);
+  }
+  .suite-panel:first-child { margin-top: 0; padding-top: 1.75rem; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--s)), 0 100%); }
+  .suite-panel-text { position: relative; top: auto; left: auto; width: 58%; z-index: 1; }
+  .suite-panel-art { width: 9.5rem; left: auto; right: 0.75rem; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .suite-panel:hover .suite-panel-art { transform: translateY(-50%); }
+  .suite-pause, .suite-key { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suite-track { animation: none; }
+  .suite-window { overflow-x: auto; }
+  .suite-pause { display: none; }
+  .suite-panel-art { transition: none; }
+}
+

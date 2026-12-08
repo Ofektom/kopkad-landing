@@ -12,11 +12,24 @@ Public marketing site for Kopkad. Deployed at the base domain `kopkad.ng`; the m
 - Tailwind CSS v3
 - react-icons
 
-## The Kopkad suite section
+## The Kopkad Suite
 
-The home page has a "suite" section (`src/landing/Suite.jsx`, `#suite`) that lists the live products and the coming one.
-Its content is in `src/content/suite.js`: the new product's name is one constant (`NAME_NEW_PRODUCT`), and its status is
-`'soon'` until a pilot shop uses it. Do not add dates, prices or claims it does not meet yet.
+kopkad.ng is the suite's home. It opens with the suite (`src/landing/Suite.jsx`, `#suite`): the title and three
+words on top, then a full-width band of product panels slanted at 60° to the bottom edge that drifts slowly to the
+left (geometry and motion in `src/index.css`). The band's ends are slanted too; their corners hold a pause button and
+a key to the products. Hover or focus also pauses it, and reduced-motion users get a still band. Each panel has the
+product's colours, logo (`src/landing/SuiteLogos.jsx`) and an illustration (`src/landing/SuiteIllustrations.jsx`, in
+the page's original flat style). Phones stack the panels. A panel opens the product's home page. Each product then has
+one short section (`#kopkad`, `#coopx`, `#runns`, `#dosebooks`), a suite FAQ and a contact band.
+
+Product detail lives on each product's own site. Kopkad's detailed sections (features, Wealth Builder, merchants,
+field agents, how it works) are on app.kopkad.ng; old links such as `kopkad.ng/#wealth-builder` are sent there
+(`MOVED_SECTIONS` in `src/landing/LandingPage.jsx`).
+
+All product content is in `src/content/suite.js`. The pharmacy product's name is one constant (`NAME_NEW_PRODUCT`).
+A product stays `'soon'` until the public can use it. Do not add dates, prices or claims it does not meet yet.
+
+`mist` and `ink` are the suite's neutral colours (`tailwind.config.js`); type is the site's own face throughout.
 
 ## Routes
 
@@ -44,6 +57,7 @@ Dev server runs on `http://localhost:5173`.
 ```env
 VITE_APP_URL=https://app.kopkad.ng        # CTA links target (Log In / Get Started)
 VITE_COOP_URL=https://cooperative.kopkad.ng   # Cooperative CTA links
+VITE_RUNNS_URL=https://runns.kopkad.ng        # Runns links in the suite
 VITE_API_BASE_URL=https://kopkad.onrender.com   # Backend API for /c/:token card scan
 ```
 
