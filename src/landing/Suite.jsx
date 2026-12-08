@@ -28,7 +28,6 @@ const follow = (e, product) => {
 
 const WORDS = ['save', 'trade', 'thrive'];
 
-/** One product panel in the moving band. Copies after the first are hidden from assistive tech. */
 /** One product card. On phones only the current card is shown; the others are hidden from everyone. */
 const Card = ({ product: p, hidden }) => (
   <li
@@ -162,8 +161,7 @@ export const SuiteHero = () => {
 
 /**
  * A product's own section: what it is, what it offers, where to get it.
- * Sections alternate the illustration's side and open with the same slant
- * as the hero band.
+ * Sections alternate the illustration's side.
  */
 export const ProductSection = ({ product, flip = false }) => {
   const p = product;
