@@ -4,3 +4,89 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui, sans-serif; }
+
+/* ── Kopkad Suite band (src/landing/Suite.jsx) ───────────────────────────────
+   Wide screens: the products sit side by side across the full width, each a
+   parallelogram whose sides meet the bottom edge at 60° (offset = height ÷ tan 60°).
+   A thin strip of the page background shows between neighbours, and the text
+   runs along the slants (shape-outside). Narrow screens: the panels stack,
+   separated by gentle slants. */
+.suite-band {
+  --h: 28rem;
+  --o: calc(var(--h) * 0.57735);
+  --gap: 6px;
+  --edge: max(1.5rem, calc((100vw - 80rem) / 2 + 2rem));
+  display: flex;
+  height: var(--h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+.suite-panel {
+  position: relative;
+  flex: 0 0 calc((100% + 3 * (var(--o) - var(--gap))) / 4);
+  margin-left: calc(var(--gap) - var(--o));
+  clip-path: polygon(var(--o) 0, 100% 0, calc(100% - var(--o)) 100%, 0 100%);
+  animation: suite-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+.suite-panel:first-child { margin-left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - var(--o)) 100%, 0 100%); }
+.suite-panel:last-child { clip-path: polygon(var(--o) 0, 100% 0, 100% 100%, 0 100%); }
+.suite-panel-flow { height: 100%; padding: 0; }
+.suite-panel-flow > a:first-of-type { margin-top: 2.25rem; }
+.slant-l, .slant-r { height: 100%; width: var(--o); }
+.slant-l { float: left; shape-outside: polygon(0 0, 100% 0, 0 100%); shape-margin: 1.5rem; }
+.slant-r { float: right; shape-outside: polygon(100% 0, 100% 100%, 0 100%); shape-margin: 2rem; }
+.suite-panel:first-child .slant-l { width: 0; }
+.suite-panel:first-child .suite-panel-flow { padding-left: var(--edge); }
+.suite-panel:last-child .slant-r { width: 0; }
+.suite-panel:last-child .suite-panel-flow { padding-right: var(--edge); }
+.suite-panel-art {
+  position: absolute;
+  bottom: 1.25rem;
+  left: calc(var(--o) * 0.45 + 0.5rem);
+  transition: transform 0.35s ease;
+}
+.suite-panel:first-child .suite-panel-art { left: var(--edge); }
+.suite-panel:hover .suite-panel-art { transform: translateY(-8px) rotate(-2deg); }
+/* The logo link covers the whole panel. */
+.suite-panel-link::after { content: ''; position: absolute; inset: 0; }
+.suite-panel:has(.suite-panel-link:focus-visible) { box-shadow: inset 0 0 0 4px #fff; }
+
+@media (max-width: 1023px) {
+  .suite-band { --s: 2.25rem; flex-direction: column; height: auto; overflow: visible; }
+  .suite-panel {
+    flex: none;
+    margin-left: 0;
+    margin-top: calc(var(--gap) - var(--s));
+    min-height: 15rem;
+    clip-path: polygon(0 var(--s), 100% 0, 100% calc(100% - var(--s)), 0 100%);
+  }
+  .suite-panel:first-child { margin-top: 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--s)), 0 100%); }
+  .suite-panel:last-child { clip-path: polygon(0 var(--s), 100% 0, 100% 100%, 0 100%); }
+  .slant-l, .slant-r { display: none; }
+  .suite-panel-flow, .suite-panel:first-child .suite-panel-flow, .suite-panel:last-child .suite-panel-flow {
+    height: auto; padding: calc(var(--s) + 1.25rem) 42% calc(var(--s) + 1.5rem) 1.5rem;
+  }
+  .suite-panel-art, .suite-panel:first-child .suite-panel-art {
+    left: auto; right: 0.5rem; top: 50%; bottom: auto;
+    transform: translateY(-50%) scale(0.75); transform-origin: right center;
+  }
+  .suite-panel:hover .suite-panel-art { transform: translateY(calc(-50% - 6px)) scale(0.75); }
+}
+
+/* Product sections open with the same slant; the page background shows in the corner. */
+.product-section {
+  --s: clamp(2.5rem, 6vw, 5rem);
+  clip-path: polygon(0 var(--s), 100% 0, 100% 100%, 0 100%);
+  padding: calc(var(--s) + 4.5rem) 0 6rem;
+}
+
+@keyframes suite-rise {
+  from { transform: translateY(2.5rem); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .suite-panel { animation: none; }
+  .suite-panel-art { transition: none; }
+}

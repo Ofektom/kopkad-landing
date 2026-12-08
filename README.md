@@ -14,15 +14,21 @@ Public marketing site for Kopkad. Deployed at the base domain `kopkad.ng`; the m
 
 ## The Kopkad Suite
 
-The home page opens with the Kopkad Suite (`src/landing/Suite.jsx`, `#suite`): one tile per product, in its own colours
-and logo (`src/landing/SuiteLogos.jsx`). A tile opens the product's home page: its own site (CoopX, Runns) or its section
-on this page (Kopkad, and the pharmacy product, which has no site yet). Every product has a section further down:
-`#kopkad`, `#coopx`, `#runns`, `#dosebooks`.
+kopkad.ng is the suite's home. It opens with the suite (`src/landing/Suite.jsx`, `#suite`): the products as one
+full-width band of slanted panels (sides at 60° to the bottom edge; geometry in `src/index.css`), each in its own
+colours, logo (`src/landing/SuiteLogos.jsx`) and illustrations (`public/suite/`, Microsoft Fluent Emoji, MIT).
+A panel opens the product's home page. Each product then has one short section (`#kopkad`, `#coopx`, `#runns`,
+`#dosebooks`), a suite FAQ and a contact band.
 
-All product content is in `src/content/suite.js`: names, colours, status, links, and for Runns and the pharmacy product
-the overview and offerings their sections are built from. The pharmacy product's name is one constant
-(`NAME_NEW_PRODUCT`). A product stays `'soon'` until the public can use it. Do not add dates, prices or claims it
-does not meet yet.
+Product detail lives on each product's own site. Kopkad's detailed sections (features, Wealth Builder, merchants,
+field agents, how it works) are on app.kopkad.ng; old links such as `kopkad.ng/#wealth-builder` are sent there
+(`MOVED_SECTIONS` in `src/landing/LandingPage.jsx`).
+
+All product content is in `src/content/suite.js`. The pharmacy product's name is one constant (`NAME_NEW_PRODUCT`).
+A product stays `'soon'` until the public can use it. Do not add dates, prices or claims it does not meet yet.
+
+Type: Bricolage Grotesque (headlines, `@fontsource-variable/bricolage-grotesque`) and the system face for text;
+`mist` and `ink` are the neutral colours (`tailwind.config.js`).
 
 ## Routes
 

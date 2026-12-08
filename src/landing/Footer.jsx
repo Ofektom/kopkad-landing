@@ -2,25 +2,22 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaTwitter, FaFacebookF, FaInstagram, FaLinkedinIn } from 'react-icons/fa';
 import { MapPin, Phone, Mail } from 'lucide-react';
-import { goToApp, goToSection } from '../utils/appNav';
+import { APP_URL, goToApp, goToSection } from '../utils/appNav';
 import { SUITE_PRODUCTS } from '../content/suite';
 
 const Footer = () => {
 
   const links = {
     Product: [
-      { label: 'Features',     action: () => goToSection('features') },
-      { label: 'Wealth Builder', action: () => goToSection('wealth-builder') },
+      { label: 'Kopkad features',      action: () => window.location.assign(`${APP_URL}/#features`) },
+      { label: 'Wealth Builder',       action: () => window.location.assign(`${APP_URL}/#wealth-builder`) },
       { label: 'Money Lessons (Blog)', action: () => window.location.assign('/blog') },
-      { label: 'How It Works', action: () => goToSection('how-it-works') },
-      { label: 'Pricing',      action: () => goToSection('pricing') },
-      { label: 'FAQ',          action: () => goToSection('faq') },
+      { label: 'Free resources',       action: () => window.location.assign('/resources') },
+      { label: 'FAQ',                  action: () => goToSection('faq') },
     ],
     Platform: [
       { label: 'The Kopkad Suite', action: () => goToSection('suite') },
       ...SUITE_PRODUCTS.map((p) => ({ label: p.name, action: () => goToSection(p.section) })),
-      { label: 'For Merchants',    action: () => goToSection('merchants') },
-      { label: 'For Field Agents', action: () => goToSection('field-agents') },
     ],
     Account: [
       { label: 'Sign Up', action: () => goToApp('/signup') },

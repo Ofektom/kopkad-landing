@@ -44,33 +44,33 @@ describe('Footer', () => {
     });
   });
 
-  it('scrolls smoothly to the matching section when a Product link is clicked', () => {
+  it('scrolls smoothly to the FAQ from the Product column', () => {
     renderFooter();
     const el = document.createElement('div');
-    el.id = 'features';
+    el.id = 'faq';
     el.scrollIntoView = vi.fn();
     document.body.appendChild(el);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Features' }));
+    fireEvent.click(screen.getByRole('button', { name: 'FAQ' }));
 
     expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
   });
 
   it('does not throw when the target section is missing from the DOM', () => {
     renderFooter();
-    expect(() => fireEvent.click(screen.getByRole('button', { name: 'Pricing' }))).not.toThrow();
     expect(() => fireEvent.click(screen.getByRole('button', { name: 'FAQ' }))).not.toThrow();
   });
 
-  it('scrolls to "merchants" for the "For Merchants" platform link', () => {
+  it('lists every product in the suite under Platform and scrolls to its section', () => {
     renderFooter();
     const el = document.createElement('div');
-    el.id = 'merchants';
+    el.id = 'runns';
     el.scrollIntoView = vi.fn();
     document.body.appendChild(el);
-
-    fireEvent.click(screen.getByRole('button', { name: 'For Merchants' }));
-
+    ['The Kopkad Suite', 'Kopkad', 'CoopX', 'Dosebooks'].forEach((name) => {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Runns' }));
     expect(el.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
   });
 
