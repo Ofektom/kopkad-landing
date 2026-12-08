@@ -52,16 +52,30 @@ export const RunnsWordmark = ({ size = 40, ink = '#ffffff', accent = '#25d366' }
 );
 
 // Placeholder mark until the pharmacy product has its own logo: a capsule.
-/** Dosebooks' own mark, as on dosebooks.kopkad.ng: "DB" on a magenta rounded square. */
+/**
+ * Dosebooks' mark: a bin card (stock record with tick-box rows) whose bottom
+ * edge is a receipt tear, so it reads as both inventory and point of sale.
+ * White on the product's magenta rounded square.
+ */
+export const DosebooksMark = ({ size = 40, accent = '#961451' }) => (
+  <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="9" fill={accent} />
+    <path
+      d="M9 8.5a2.5 2.5 0 0 1 2.5-2.5h17a2.5 2.5 0 0 1 2.5 2.5V31l-2.75 2.2-2.75-2.2-2.75 2.2-2.75-2.2-2.75 2.2-2.75-2.2-2.75 2.2L9 31z"
+      fill="#fff"
+    />
+    <path d="M9 12.5h22" stroke={accent} strokeWidth="1.6" />
+    <rect x="12" y="16" width="3.4" height="3.4" rx="0.8" fill={accent} />
+    <path d="M18 17.7h10" stroke={accent} strokeWidth="1.7" strokeLinecap="round" />
+    <rect x="12" y="21.5" width="3.4" height="3.4" rx="0.8" fill={accent} />
+    <path d="M18 23.2h7" stroke={accent} strokeWidth="1.7" strokeLinecap="round" />
+    <path d="M12 27.8h16" stroke={accent} strokeWidth="1.2" strokeDasharray="1.6 1.6" />
+  </svg>
+);
+
 export const DosebooksLogo = ({ size = 40, name = 'Dosebooks', color = '#ffffff', accent = '#961451' }) => (
   <span className="inline-flex items-center gap-2.5 font-extrabold" style={{ color, fontSize: size * 0.55, height: size }} role="img" aria-label={name}>
-    <span
-      aria-hidden="true"
-      className="inline-grid place-items-center font-bold"
-      style={{ width: size, height: size, borderRadius: size * 0.22, background: accent, color: '#ffffff', fontSize: size * 0.36, letterSpacing: '0.02em' }}
-    >
-      DB
-    </span>
+    <DosebooksMark size={size} accent={accent} />
     <span aria-hidden="true">{name}</span>
   </span>
 );
