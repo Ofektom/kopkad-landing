@@ -58,6 +58,7 @@ Dev server runs on `http://localhost:5173`.
 VITE_APP_URL=https://app.kopkad.ng        # CTA links target (Log In / Get Started)
 VITE_COOP_URL=https://cooperative.kopkad.ng   # Cooperative CTA links
 VITE_RUNNS_URL=https://runns.kopkad.ng        # Runns links in the suite
+VITE_DOSEBOOKS_URL=https://dosebooks.kopkad.ng # Dosebooks links in the suite
 VITE_API_BASE_URL=https://kopkad.onrender.com   # Backend API for /c/:token card scan
 ```
 
