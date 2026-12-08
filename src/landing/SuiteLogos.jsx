@@ -6,10 +6,11 @@ import { CoopLogoMark } from './CoopLogo.jsx';
  * product sections. `size` is the logo's height in pixels.
  */
 
-// Kopkad's logo file is dark on transparent, so it sits on a white chip.
+// Kopkad Wealth: Kopkad's logo (dark on transparent, so on a white chip) plus the product word.
 export const KopkadLogo = ({ size = 40 }) => (
-  <span className="inline-flex items-center bg-white rounded-xl px-3" style={{ height: size }}>
-    <img src="/logo.svg" alt="Kopkad" style={{ height: size * 0.62, width: 'auto' }} />
+  <span className="inline-flex items-center gap-2 bg-white rounded-xl px-3" style={{ height: size }} role="img" aria-label="Kopkad Wealth">
+    <img src="/logo.svg" alt="" style={{ height: size * 0.62, width: 'auto' }} />
+    <span aria-hidden="true" className="font-extrabold text-cyan-800 tracking-tight" style={{ fontSize: size * 0.5, lineHeight: 1 }}>Wealth</span>
   </span>
 );
 

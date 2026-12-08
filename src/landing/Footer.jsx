@@ -9,7 +9,7 @@ const Footer = () => {
 
   const links = {
     Product: [
-      { label: 'Kopkad features',      action: () => window.location.assign(`${APP_URL}/#features`) },
+      { label: 'Kopkad Wealth features',      action: () => window.location.assign(`${APP_URL}/#features`) },
       { label: 'Wealth Builder',       action: () => window.location.assign(`${APP_URL}/#wealth-builder`) },
       { label: 'Money Lessons (Blog)', action: () => window.location.assign('/blog') },
       { label: 'Free resources',       action: () => window.location.assign('/resources') },
@@ -60,7 +60,7 @@ const Footer = () => {
               />
             </div>
             <p className="text-sm leading-relaxed max-w-xs">
-              Financial intelligence and wealth growth for Nigeria: plan every naira, save with interest, track your spending, and learn the habits that build wealth. Home of the Kopkad Suite: Kopkad, CoopX, Runns and more.
+              Financial intelligence and wealth growth for Nigeria: plan every naira, save with interest, track your spending, and learn the habits that build wealth. Home of the Kopkad Suite: Kopkad Wealth, CoopX, Runns and more.
             </p>
             <div className="flex gap-3 mt-5">
               {socials.map(({ icon: Icon, href }, idx) => (

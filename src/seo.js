@@ -14,8 +14,8 @@ const IMAGE = '/og-image.jpg';
 const BLOG_IMAGE = '/og-blog.jpg';
 
 const HOME = {
-  title: 'Kopkad Suite — Kopkad, CoopX, Runns and more',
-  description: 'Four products from one team in Uyo: Kopkad for saving and growing money, CoopX for cooperative societies, Runns for market shopping done by verified agents, and a stock tool for pharmacies.',
+  title: 'Kopkad Suite — Kopkad Wealth, CoopX, Runns and more',
+  description: 'Four products from one team: Kopkad Wealth for saving and growing money, CoopX for cooperative societies, Runns for market shopping done by verified agents, and a stock tool for pharmacies.',
   image: IMAGE,
   type: 'website',
 };

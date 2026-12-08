@@ -29,7 +29,7 @@ const host = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
 export const SUITE_PRODUCTS = [
   {
     id: 'kopkad',
-    name: 'Kopkad',
+    name: 'Kopkad Wealth',
     tagline: 'Know your money. Grow your wealth.',
     short: 'Plan every income, save with interest and track your spending.',
     audience: 'For savers, merchants and savings agents',
@@ -39,18 +39,16 @@ export const SUITE_PRODUCTS = [
     section: 'kopkad',
     colors: { bg: '#155e75', accent: '#fdba74' },
     overview:
-      'Kopkad shows you where your money goes and helps you grow it: Wealth Builder splits every income before you spend, '
-      + 'your savings earn interest, and free money lessons teach the habits that build wealth.',
+      'Kopkad Wealth shows you where your money goes and helps you grow it: split every income before you spend, '
+      + 'save with interest, and pay or get paid with your phone.',
+    // Kept short on purpose: everything else Kopkad Wealth does is on app.kopkad.ng.
     offerings: [
-      { title: 'Wealth Builder', desc: 'Split every income into Living, Savings and Give before you spend, and keep to a daily budget.' },
-      { title: 'Savings that earn interest', desc: 'No commission to save. Interest accrues daily and is paid monthly; 10% withholding tax applies.' },
-      { title: 'Locked Savings', desc: 'Lock money for 3 to 12 months at a fixed rate set when you open the plan.' },
-      { title: 'Expense tracking', desc: 'Log income and spending in seconds and get your own money statements.' },
-      { title: 'Thrift groups', desc: 'Join a digital ajo or esusu with a link and pay each slot by card, transfer or wallet.' },
-      { title: 'Kopkad Pay for merchants', desc: 'Your phone is the POS. Customers pay from their wallet by reading out an SMS code.' },
+      { title: 'Wealth Builder', desc: 'Split every income into Living, Savings and Give before you spend.' },
+      { title: 'Savings that earn interest', desc: 'No commission to save, and Locked Savings for your goals.' },
+      { title: 'Kopkad Pay for merchants', desc: 'Your phone is the POS; customers pay by reading out an SMS code.' },
     ],
-    cta: 'Open Kopkad',
-    secondary: { label: 'Create a free account', href: `${APP_URL}/signup` },
+    cta: 'Open Kopkad Wealth',
+    secondary: { label: 'See everything it does', href: `${APP_URL}/#features` },
   },
   {
     id: 'coopx',
@@ -127,11 +125,11 @@ export const SUITE_PRODUCTS = [
 export const SUITE_FAQS = [
   {
     q: 'What is the Kopkad Suite?',
-    a: 'A family of products built by one team in Uyo: Kopkad for personal money and merchants, CoopX for cooperative societies, Runns for market shopping, and a stock and expiry tool for pharmacies that is coming soon. Each product has its own site and account.',
+    a: 'A family of products built by one team: Kopkad Wealth for personal money and merchants, CoopX for cooperative societies, Runns for market shopping, and a stock and expiry tool for pharmacies that is coming soon. Each product has its own site and account.',
   },
   {
-    q: 'What is Kopkad?',
-    a: 'Kopkad is a financial intelligence and wealth growth app: plan every income with Wealth Builder, save with interest, lock money for your goals, track your spending and learn the habits that build wealth. Merchants and savings agents use it too. Everything it does is on app.kopkad.ng.',
+    q: 'What is Kopkad Wealth?',
+    a: 'Kopkad Wealth is a financial intelligence and wealth growth app: plan every income with Wealth Builder, save with interest, lock money for your goals, track your spending and learn the habits that build wealth. Merchants and savings agents use it too. Everything it does is on app.kopkad.ng.',
   },
   {
     q: 'What is Runns?',

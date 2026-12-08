@@ -12,7 +12,7 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
   it('shows every product in the band, linking to its home page', () => {
     render(<Landing />);
     const tile = (id) => screen.getByTestId(`suite-${id}`);
-    expect(within(tile('kopkad')).getByRole('link', { name: 'Kopkad' })).toHaveAttribute('href', APP_URL);
+    expect(within(tile('kopkad')).getByRole('link', { name: 'Kopkad Wealth' })).toHaveAttribute('href', APP_URL);
     expect(within(tile('coopx')).getByRole('link', { name: 'CoopX' })).toHaveAttribute('href', COOP_URL);
     expect(within(tile('runns')).getByRole('link', { name: 'Runns' })).toHaveAttribute('href', RUNNS_URL);
     // No site yet: the pharmacy product scrolls to its section.
@@ -34,13 +34,16 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
       expect(within(section).getByRole('heading', { level: 2 })).toHaveTextContent(p.tagline);
       p.offerings.forEach(({ title }) => expect(within(section).getByText(title)).toBeInTheDocument());
     });
-    expect(within(document.getElementById('kopkad')).getByRole('link', { name: 'Open Kopkad' })).toHaveAttribute('href', APP_URL);
+    expect(within(document.getElementById('kopkad')).getByRole('link', { name: 'Open Kopkad Wealth' })).toHaveAttribute('href', APP_URL);
     expect(within(document.getElementById('runns')).getByRole('link', { name: 'Become an agent' })).toHaveAttribute('href', `${RUNNS_URL}/become-an-agent`);
     expect(within(document.getElementById('dosebooks')).getByRole('button', { name: 'Ask to be a pilot shop' })).toBeInTheDocument();
   });
 
-  it('keeps Kopkad short here: its detailed sections live on the app home page', () => {
+  it('keeps Kopkad Wealth short here: its detail lives on the app home page', () => {
     render(<Landing />);
+    const section = document.getElementById('kopkad');
+    expect(within(section).getAllByRole('term')).toHaveLength(3);
+    expect(within(section).getByRole('link', { name: 'See everything it does' })).toHaveAttribute('href', `${APP_URL}/#features`);
     ['features', 'wealth-builder', 'field-agents', 'how-it-works', 'merchants'].forEach((id) => {
       expect(document.getElementById(id)).not.toBeInTheDocument();
     });

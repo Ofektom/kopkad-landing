@@ -67,7 +67,7 @@ describe('Footer', () => {
     el.id = 'runns';
     el.scrollIntoView = vi.fn();
     document.body.appendChild(el);
-    ['The Kopkad Suite', 'Kopkad', 'CoopX', 'Dosebooks'].forEach((name) => {
+    ['The Kopkad Suite', 'Kopkad Wealth', 'CoopX', 'Dosebooks'].forEach((name) => {
       expect(screen.getByRole('button', { name })).toBeInTheDocument();
     });
     fireEvent.click(screen.getByRole('button', { name: 'Runns' }));
