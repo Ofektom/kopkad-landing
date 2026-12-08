@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { CoopLogoMark } from './CoopLogo.jsx';
 
 /**
@@ -52,26 +52,34 @@ export const RunnsWordmark = ({ size = 40, ink = '#ffffff', accent = '#25d366' }
 );
 
 // Placeholder mark until the pharmacy product has its own logo: a capsule.
+const D_SHAPE = 'M9 7h11.5a13 13 0 0 1 0 26H9z';
+
 /**
- * Dosebooks' mark: a bin card (stock record with tick-box rows) whose bottom
- * edge is a receipt tear, so it reads as both inventory and point of sale.
- * White on the product's magenta rounded square.
+ * Dosebooks' mark: a bin card shaped as a D. The white card has a header
+ * band and In / Out / Balance columns with entries, clipped to the D, on the
+ * product's magenta rounded square.
  */
-export const DosebooksMark = ({ size = 40, accent = '#961451' }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-    <rect width="40" height="40" rx="9" fill={accent} />
-    <path
-      d="M9 8.5a2.5 2.5 0 0 1 2.5-2.5h17a2.5 2.5 0 0 1 2.5 2.5V31l-2.75 2.2-2.75-2.2-2.75 2.2-2.75-2.2-2.75 2.2-2.75-2.2-2.75 2.2L9 31z"
-      fill="#fff"
-    />
-    <path d="M9 12.5h22" stroke={accent} strokeWidth="1.6" />
-    <rect x="12" y="16" width="3.4" height="3.4" rx="0.8" fill={accent} />
-    <path d="M18 17.7h10" stroke={accent} strokeWidth="1.7" strokeLinecap="round" />
-    <rect x="12" y="21.5" width="3.4" height="3.4" rx="0.8" fill={accent} />
-    <path d="M18 23.2h7" stroke={accent} strokeWidth="1.7" strokeLinecap="round" />
-    <path d="M12 27.8h16" stroke={accent} strokeWidth="1.2" strokeDasharray="1.6 1.6" />
-  </svg>
-);
+export const DosebooksMark = ({ size = 40, accent = '#961451' }) => {
+  const clip = `db-d-${useId().replace(/:/g, '')}`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
+      <defs>
+        <clipPath id={clip}><path d={D_SHAPE} /></clipPath>
+      </defs>
+      <rect width="40" height="40" rx="9" fill={accent} />
+      <path d={D_SHAPE} fill="#fff" />
+      <g clipPath={`url(#${clip})`} stroke={accent} fill="none">
+        <path d="M9 13h26" strokeWidth="1.6" />
+        <path d="M16.5 13v20M24 13v20" strokeWidth="1.3" />
+        <path
+          d="M11.2 18h3.3M11.2 22.5h3.3M11.2 27h3.3M18.6 18h3.3M18.6 22.5h3.3M26 18h3.6M26 22.5h3"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
+  );
+};
 
 export const DosebooksLogo = ({ size = 40, name = 'Dosebooks', color = '#ffffff', accent = '#961451' }) => (
   <span className="inline-flex items-center gap-2.5 font-extrabold" style={{ color, fontSize: size * 0.55, height: size }} role="img" aria-label={name}>
