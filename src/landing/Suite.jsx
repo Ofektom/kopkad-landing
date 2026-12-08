@@ -70,17 +70,17 @@ export const SuiteHero = () => {
   const [paused, setPaused] = useState(false);
   return (
     <section id="suite" aria-labelledby="suite-heading" className="suite-hero scroll-mt-16">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-12 sm:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-        <h1 id="suite-heading" className="lg:col-span-8 font-extrabold text-ink tracking-tight leading-[0.88] text-[clamp(4.5rem,11vw,10rem)]">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-12 sm:pb-14 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
+        <h1 id="suite-heading" className="font-extrabold text-ink tracking-tight leading-[0.88] text-[clamp(4.5rem,11vw,10rem)]">
           Kopkad{' '}
           <br />
           Suite
         </h1>
-        <ul className="lg:col-span-4 lg:pb-3" aria-label="What the suite is for">
-          {WORDS.map((w) => (
-            <li key={w} className="flex items-center gap-4 border-t-2 border-ink/15 py-3 first:border-t-0 lg:first:border-t-2">
-              <span className="w-3 h-3 rounded-sm bg-orange-500 rotate-45 flex-shrink-0" aria-hidden="true" />
-              <span className="font-extrabold text-ink tracking-tight text-[clamp(2rem,3.6vw,3rem)] leading-none">{w}</span>
+        <ul className="flex flex-nowrap items-center gap-x-3 sm:gap-x-4 lg:pb-4 whitespace-nowrap" aria-label="What the suite is for">
+          {WORDS.map((w, i) => (
+            <li key={w} className="flex items-center gap-3 sm:gap-4">
+              {i > 0 && <span className="w-2.5 h-2.5 rounded-[2px] bg-ink rotate-45 flex-shrink-0" aria-hidden="true" />}
+              <span className="font-extrabold text-orange-600 tracking-tight text-[clamp(1.75rem,3.3vw,3.25rem)] leading-none">{w}</span>
             </li>
           ))}
         </ul>
