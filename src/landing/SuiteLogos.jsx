@@ -59,7 +59,7 @@ const D_SHAPE = 'M9 7h11.5a13 13 0 0 1 0 26H9z';
  * band and In / Out / Balance columns with entries, clipped to the D, on the
  * product's magenta rounded square.
  */
-export const DosebooksMark = ({ size = 40, accent = '#961451' }) => {
+export const DosebooksMark = ({ size = 40, accent = '#8b2a52' }) => {
   const clip = `db-d-${useId().replace(/:/g, '')}`;
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
@@ -81,7 +81,7 @@ export const DosebooksMark = ({ size = 40, accent = '#961451' }) => {
   );
 };
 
-export const DosebooksLogo = ({ size = 40, name = 'Dosebooks', color = '#ffffff', accent = '#961451' }) => (
+export const DosebooksLogo = ({ size = 40, name = 'Dosebooks', color = '#ffffff', accent = '#8b2a52' }) => (
   <span className="inline-flex items-center gap-2.5 font-extrabold" style={{ color, fontSize: size * 0.55, height: size }} role="img" aria-label={name}>
     <DosebooksMark size={size} accent={accent} />
     <span aria-hidden="true">{name}</span>
