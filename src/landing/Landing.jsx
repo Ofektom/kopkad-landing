@@ -9,7 +9,9 @@ import {
 } from 'lucide-react';
 import { getPost } from '../blog/posts';
 import {CoopLogoMark } from './CoopLogo.jsx';
-import Suite from './Suite.jsx';
+import { SuiteHero, ProductSection } from './Suite.jsx';
+import { SUITE_PRODUCTS } from '../content/suite';
+import { KopkadLogo } from './SuiteLogos.jsx';
 
 // ── SVG Illustrations ─────────────────────────────────────────────────────────
 
@@ -572,7 +574,11 @@ const Landing = ({ onStartClick, onCoopClick, onMerchantClick }) => {
   const faqs = [
     {
       q: 'What is Kopkad?',
-      a: 'Kopkad is a financial intelligence and wealth growth app for Nigerians. The main app (app.kopkad.ng) helps you understand your money and grow it, with Wealth Builder to plan every income, expense tracking and money statements, savings that earn interest, Locked Savings, Thrift groups and free money lessons. It also has Kopkad Pay for merchants and tools for field agents. Cooperative by Kopkad (cooperative.kopkad.ng) is a separate platform for running cooperative societies.',
+      a: 'Kopkad is a financial intelligence and wealth growth app for Nigerians. The main app (app.kopkad.ng) helps you understand your money and grow it, with Wealth Builder to plan every income, expense tracking and money statements, savings that earn interest, Locked Savings, Thrift groups and free money lessons. It also has Kopkad Pay for merchants and tools for field agents. Kopkad is also the name of the Kopkad Suite, our family of products: CoopX (cooperative.kopkad.ng) for running cooperative societies, Runns (runns.kopkad.ng) for market shopping done by verified agents, launching in Uyo, and a stock and expiry tool for pharmacies that is coming soon.',
+    },
+    {
+      q: 'What is Runns?',
+      a: 'Runns is the Kopkad Suite\'s market shopping service, launching in Uyo. You send your market list (typed, a photo of a handwritten list, a file or a voice note), a verified agent near you buys it and brings it to your gate, and you approve any price change from your phone. Your money is held safe and released to the agent in parts against photos of what they bought; what is not spent comes back to you. See runns.kopkad.ng.',
     },
     {
       q: 'Does Kopkad charge a commission on savings?',
@@ -646,19 +652,25 @@ const Landing = ({ onStartClick, onCoopClick, onMerchantClick }) => {
   return (
     <div className="font-sans antialiased">
 
-      {/* ── Hero ─────────────────────────────────────────────────────────────── */}
-      <section className="relative bg-gradient-to-br from-cyan-900 via-cyan-800 to-cyan-700 pt-24 pb-20 px-4 overflow-hidden">
+      <SuiteHero />
+
+      {/* ── Kopkad (the wealth app) ───────────────────────────────────────────── */}
+      <section id="kopkad" className="relative bg-gradient-to-br from-cyan-900 via-cyan-800 to-cyan-700 pt-20 pb-20 px-4 overflow-hidden scroll-mt-16">
         <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-600 rounded-full opacity-20 translate-x-1/3 -translate-y-1/3 pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-orange-500 rounded-full opacity-10 -translate-x-1/3 translate-y-1/3 pointer-events-none" />
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
           <div>
+            <div className="flex flex-wrap items-center gap-3 mb-6">
+              <KopkadLogo size={44} />
+              <span className="text-xs font-semibold uppercase tracking-widest text-cyan-200">Part of the Kopkad Suite</span>
+            </div>
             <span className="inline-block bg-orange-500/20 text-orange-300 text-xs font-semibold px-4 py-1.5 rounded-full mb-6 border border-orange-500/30">
               Financial Intelligence · Wealth Growth
             </span>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6">
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-6">
               Know your money.{' '}
               <span className="text-orange-400">Grow your wealth.</span>
-            </h1>
+            </h2>
             <p className="text-lg text-cyan-100 mb-10 leading-relaxed max-w-xl">
               Kopkad is a financial intelligence app. It shows you where your money goes and gives
               you the tools to grow it: Wealth Builder to plan every income, savings that earn
@@ -690,84 +702,6 @@ const Landing = ({ onStartClick, onCoopClick, onMerchantClick }) => {
           </div>
           <div className="flex justify-center lg:justify-end">
             <SavingsIllustration />
-          </div>
-        </div>
-      </section>
-
-      <Suite onAppClick={onStartClick} onCoopClick={onCoopClick} />
-
-      {/* ── Cooperative by Kopkad ─────────────────────────────────────────────── */}
-      <section style={{ background: '#431407' }} className="py-20 px-4 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 -translate-y-1/2 translate-x-1/3 pointer-events-none" style={{ background: '#f97316' }} />
-        <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full opacity-10 translate-y-1/3 -translate-x-1/4 pointer-events-none" style={{ background: '#f97316' }} />
-        <div className="max-w-7xl mx-auto relative z-10">
-
-          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-14">
-            <div>
-              <span className="inline-block text-xs font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider" style={{ background: 'rgba(249,115,22,0.2)', color: '#fbd38d', border: '1px solid rgba(249,115,22,0.3)' }}>
-                Cooperative SaaS
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
-                <CoopLogoMark size={96} color="rgba(255,255,255,0.8)" />
-                CoopX by Kopkad
-              </h2>
-              <p className="mt-3 text-base leading-relaxed max-w-xl" style={{ color: 'rgba(254,215,170,0.8)' }}>
-                A complete platform for cooperative societies — member wallets with personal account
-                numbers, savings interest, contribution groups, loans, and an optional branded member
-                portal. All in one place.
-              </p>
-            </div>
-            <div className="flex-shrink-0 lg:pt-6">
-              <button
-                onClick={onCoopClick}
-                className="px-7 py-3 bg-orange-500 hover:bg-orange-400 text-white font-bold rounded-xl transition-colors inline-flex items-center gap-2 shadow-lg"
-              >
-                Explore Cooperative by Kopkad <ArrowRight size={18} />
-              </button>
-            </div>
-          </div>
-
-          {/* 3 core pillars */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
-            {[
-              {
-                icon: Wallet,
-                title: 'Member Savings Wallet',
-                desc: 'Every member gets a personal cooperative wallet with a 10-digit account number. Funded by bank transfer, earns interest at a rate you set.',
-              },
-              {
-                icon: Users,
-                title: 'Thrift Contribution',
-                desc: 'Run rotating contribution groups (ajo/esusu). Mark contributions, track schedules, and credit payouts directly to member wallets.',
-              },
-              {
-                icon: HandCoins,
-                title: 'Loans',
-                desc: 'Issue and track member loans with interest, repayment schedules, and a manager-controlled approval flow.',
-              },
-            ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="rounded-2xl p-6" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}>
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ background: 'rgba(249,115,22,0.25)' }}>
-                  <Icon size={22} className="text-orange-400" />
-                </div>
-                <h3 className="font-bold text-white mb-2">{title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: 'rgba(254,215,170,0.65)' }}>{desc}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* Overview of the rest of the catalogue — full detail lives on the coop site */}
-          <div className="rounded-2xl p-6" style={{ background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.3)' }}>
-            <p className="text-sm leading-relaxed" style={{ color: 'rgba(254,215,170,0.8)' }}>
-              Also on the menu: custom branding, an AI-generated public website, analytics, and a
-              directory listing. Pick only the services you need and pay the sum of their monthly
-              prices — every cooperative gets a free{' '}
-              <span className="font-mono text-orange-300">yourname.kopkad.ng</span> subdomain at signup.
-              See it all on{' '}
-              <button onClick={onCoopClick} className="font-semibold text-orange-300 underline hover:text-orange-200">
-                cooperative.kopkad.ng
-              </button>.
-            </p>
           </div>
         </div>
       </section>
@@ -1066,6 +1000,87 @@ const Landing = ({ onStartClick, onCoopClick, onMerchantClick }) => {
           </div>
         </div>
       </section>
+
+      {/* ── Cooperative by Kopkad ─────────────────────────────────────────────── */}
+      <section id="coopx" style={{ background: '#431407' }} className="py-20 px-4 relative overflow-hidden scroll-mt-16">
+        <div className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 -translate-y-1/2 translate-x-1/3 pointer-events-none" style={{ background: '#f97316' }} />
+        <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full opacity-10 translate-y-1/3 -translate-x-1/4 pointer-events-none" style={{ background: '#f97316' }} />
+        <div className="max-w-7xl mx-auto relative z-10">
+
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-14">
+            <div>
+              <span className="inline-block text-xs font-semibold px-4 py-1.5 rounded-full mb-4 uppercase tracking-wider" style={{ background: 'rgba(249,115,22,0.2)', color: '#fbd38d', border: '1px solid rgba(249,115,22,0.3)' }}>
+                Part of the Kopkad Suite · Cooperative SaaS
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+                <CoopLogoMark size={96} color="rgba(255,255,255,0.8)" />
+                CoopX by Kopkad
+              </h2>
+              <p className="mt-3 text-base leading-relaxed max-w-xl" style={{ color: 'rgba(254,215,170,0.8)' }}>
+                A complete platform for cooperative societies — member wallets with personal account
+                numbers, savings interest, contribution groups, loans, and an optional branded member
+                portal. All in one place.
+              </p>
+            </div>
+            <div className="flex-shrink-0 lg:pt-6">
+              <button
+                onClick={onCoopClick}
+                className="px-7 py-3 bg-orange-500 hover:bg-orange-400 text-white font-bold rounded-xl transition-colors inline-flex items-center gap-2 shadow-lg"
+              >
+                Explore Cooperative by Kopkad <ArrowRight size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* 3 core pillars */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-12">
+            {[
+              {
+                icon: Wallet,
+                title: 'Member Savings Wallet',
+                desc: 'Every member gets a personal cooperative wallet with a 10-digit account number. Funded by bank transfer, earns interest at a rate you set.',
+              },
+              {
+                icon: Users,
+                title: 'Thrift Contribution',
+                desc: 'Run rotating contribution groups (ajo/esusu). Mark contributions, track schedules, and credit payouts directly to member wallets.',
+              },
+              {
+                icon: HandCoins,
+                title: 'Loans',
+                desc: 'Issue and track member loans with interest, repayment schedules, and a manager-controlled approval flow.',
+              },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="rounded-2xl p-6" style={{ background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.12)' }}>
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style={{ background: 'rgba(249,115,22,0.25)' }}>
+                  <Icon size={22} className="text-orange-400" />
+                </div>
+                <h3 className="font-bold text-white mb-2">{title}</h3>
+                <p className="text-sm leading-relaxed" style={{ color: 'rgba(254,215,170,0.65)' }}>{desc}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Overview of the rest of the catalogue — full detail lives on the coop site */}
+          <div className="rounded-2xl p-6" style={{ background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.3)' }}>
+            <p className="text-sm leading-relaxed" style={{ color: 'rgba(254,215,170,0.8)' }}>
+              Also on the menu: custom branding, an AI-generated public website, analytics, and a
+              directory listing. Pick only the services you need and pay the sum of their monthly
+              prices — every cooperative gets a free{' '}
+              <span className="font-mono text-orange-300">yourname.kopkad.ng</span> subdomain at signup.
+              See it all on{' '}
+              <button onClick={onCoopClick} className="font-semibold text-orange-300 underline hover:text-orange-200">
+                cooperative.kopkad.ng
+              </button>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Runns and the pharmacy product: sections built from src/content/suite.js ── */}
+      {SUITE_PRODUCTS.filter((p) => p.offerings).map((p) => (
+        <ProductSection key={p.id} product={p} />
+      ))}
 
       {/* ── Testimonials ─────────────────────────────────────────────────────────── */}
       <section className="py-20 px-4 bg-gray-50">

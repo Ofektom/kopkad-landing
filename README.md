@@ -12,11 +12,17 @@ Public marketing site for Kopkad. Deployed at the base domain `kopkad.ng`; the m
 - Tailwind CSS v3
 - react-icons
 
-## The Kopkad suite section
+## The Kopkad Suite
 
-The home page has a "suite" section (`src/landing/Suite.jsx`, `#suite`) that lists the live products and the coming one.
-Its content is in `src/content/suite.js`: the new product's name is one constant (`NAME_NEW_PRODUCT`), and its status is
-`'soon'` until a pilot shop uses it. Do not add dates, prices or claims it does not meet yet.
+The home page opens with the Kopkad Suite (`src/landing/Suite.jsx`, `#suite`): one tile per product, in its own colours
+and logo (`src/landing/SuiteLogos.jsx`). A tile opens the product's home page: its own site (CoopX, Runns) or its section
+on this page (Kopkad, and the pharmacy product, which has no site yet). Every product has a section further down:
+`#kopkad`, `#coopx`, `#runns`, `#dosebooks`.
+
+All product content is in `src/content/suite.js`: names, colours, status, links, and for Runns and the pharmacy product
+the overview and offerings their sections are built from. The pharmacy product's name is one constant
+(`NAME_NEW_PRODUCT`). A product stays `'soon'` until the public can use it. Do not add dates, prices or claims it
+does not meet yet.
 
 ## Routes
 
@@ -44,6 +50,7 @@ Dev server runs on `http://localhost:5173`.
 ```env
 VITE_APP_URL=https://app.kopkad.ng        # CTA links target (Log In / Get Started)
 VITE_COOP_URL=https://cooperative.kopkad.ng   # Cooperative CTA links
+VITE_RUNNS_URL=https://runns.kopkad.ng        # Runns links in the suite
 VITE_API_BASE_URL=https://kopkad.onrender.com   # Backend API for /c/:token card scan
 ```
 

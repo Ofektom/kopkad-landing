@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 import Landing from '../landing/Landing';
+import { COOP_URL, RUNNS_URL } from '../content/suite';
 
 describe('Landing', () => {
   let onStartClick;
@@ -13,9 +14,11 @@ describe('Landing', () => {
     onMerchantClick = vi.fn();
   });
 
-  it('renders the hero headline and highlight stats', () => {
+  it('opens with the Kopkad Suite, then the Kopkad section with its headline and highlight stats', () => {
     render(<Landing onStartClick={onStartClick} onCoopClick={onCoopClick} />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Know your money. Grow your wealth.');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Kopkad Suite');
+    const kopkad = document.getElementById('kopkad');
+    expect(within(kopkad).getByRole('heading', { level: 2 })).toHaveTextContent('Know your money. Grow your wealth.');
     expect(screen.getByText('Financial Intelligence · Wealth Growth')).toBeInTheDocument();
     expect(screen.getByText('₦2.4T+')).toBeInTheDocument();
     expect(screen.getByText('40,000+')).toBeInTheDocument();
@@ -215,20 +218,54 @@ describe('Landing', () => {
   });
 });
 
-describe('Kopkad suite section', () => {
-  it('shows two live products and one coming soon, with the right actions', () => {
-    const onStartClick = vi.fn();
-    const onCoopClick = vi.fn();
-    render(<Landing onStartClick={onStartClick} onCoopClick={onCoopClick} />);
-    const kopkad = screen.getByTestId('suite-kopkad');
-    const coopx = screen.getByTestId('suite-coopx');
-    const fresh = screen.getByTestId('suite-new');
-    expect(within(kopkad).getByText('Live')).toBeInTheDocument();
-    expect(within(coopx).getByText('Live')).toBeInTheDocument();
-    expect(within(fresh).getByText('Coming soon')).toBeInTheDocument();
-    fireEvent.click(within(kopkad).getByRole('button'));
-    expect(onStartClick).toHaveBeenCalledTimes(1);
-    fireEvent.click(within(coopx).getByRole('button'));
-    expect(onCoopClick).toHaveBeenCalledTimes(1);
+describe('Kopkad Suite', () => {
+  it('lists every product in the hero with its status and home page', () => {
+    render(<Landing />);
+    const tile = (id) => screen.getByTestId(`suite-${id}`);
+    expect(within(tile('kopkad')).getByText('Live')).toBeInTheDocument();
+    expect(within(tile('coopx')).getByText('Live')).toBeInTheDocument();
+    expect(within(tile('runns')).getByText('Launching in Uyo')).toBeInTheDocument();
+    expect(within(tile('dosebooks')).getByText('Coming soon')).toBeInTheDocument();
+    expect(within(tile('coopx')).getByRole('link', { name: 'CoopX' })).toHaveAttribute('href', COOP_URL);
+    expect(within(tile('runns')).getByRole('link', { name: 'Runns' })).toHaveAttribute('href', RUNNS_URL);
+    // Products whose home is this page scroll to their section.
+    expect(within(tile('kopkad')).getByRole('link', { name: 'Kopkad' })).toHaveAttribute('href', '#kopkad');
+    expect(within(tile('dosebooks')).getByRole('link', { name: 'Dosebooks' })).toHaveAttribute('href', '#dosebooks');
+  });
+
+  it('scrolls to a product section from its tile or its Overview link', () => {
+    render(<Landing />);
+    const runns = document.getElementById('runns');
+    runns.scrollIntoView = vi.fn();
+    fireEvent.click(within(screen.getByTestId('suite-runns')).getByRole('link', { name: /Overview/ }));
+    expect(runns.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' });
+    const kopkad = document.getElementById('kopkad');
+    kopkad.scrollIntoView = vi.fn();
+    fireEvent.click(within(screen.getByTestId('suite-kopkad')).getByRole('link', { name: 'Kopkad' }));
+    expect(kopkad.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('gives every product its own section', () => {
+    render(<Landing />);
+    ['kopkad', 'coopx', 'runns', 'dosebooks'].forEach((id) => expect(document.getElementById(id)).toBeInTheDocument());
+  });
+
+  it('describes Runns with its offerings and links to its site and agent sign-up', () => {
+    render(<Landing />);
+    const section = document.getElementById('runns');
+    expect(within(section).getByRole('heading', { level: 2 })).toHaveTextContent('Your market runs, done for you.');
+    ['Send your list your way', 'A verified agent near you', 'You approve every change', 'Money held safe', 'Live tracking and chat', 'A PIN at your gate']
+      .forEach((t) => expect(within(section).getByRole('heading', { level: 3, name: t })).toBeInTheDocument());
+    expect(within(section).getByRole('link', { name: /Visit Runns/ })).toHaveAttribute('href', RUNNS_URL);
+    expect(within(section).getByRole('link', { name: 'Become an agent' })).toHaveAttribute('href', `${RUNNS_URL}/become-an-agent`);
+    // Runns copy never calls held money "escrow".
+    expect(section.textContent).not.toMatch(/escrow/i);
+  });
+
+  it('keeps the pharmacy product as coming soon, with an email to join the pilot', () => {
+    render(<Landing />);
+    const section = document.getElementById('dosebooks');
+    expect(within(section).getByText('Coming soon')).toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: /Ask to be a pilot shop/ })).toBeInTheDocument();
   });
 });
