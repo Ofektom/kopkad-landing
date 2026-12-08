@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { SUITE_PRODUCTS, SUITE_CONTACT } from '../content/suite';
 import { SuiteLogo } from './SuiteLogos.jsx';
+import { SuiteArt } from './SuiteIllustrations.jsx';
 import { goToSection } from '../utils/appNav';
 
 const isExternal = (href) => /^https?:\/\//.test(href);
@@ -14,38 +16,6 @@ const Status = ({ product }) =>
     </span>
   );
 
-/**
- * A product's illustrations, overlapped and tilted like objects on a table.
- * Decorative: the product's name and text carry the meaning.
- */
-const SPOTS = [
-  { left: '18%', top: '6%', size: 0.62, rotate: -8, z: 3 },
-  { left: '56%', top: '0%', size: 0.44, rotate: 10, z: 2 },
-  { left: '48%', top: '44%', size: 0.40, rotate: -4, z: 4 },
-  { left: '4%', top: '50%', size: 0.34, rotate: 14, z: 1 },
-];
-export const ArtCluster = ({ product, size = 240, className = '' }) => (
-  <div className={`suite-art relative ${className}`} style={{ width: size, height: size }} aria-hidden="true">
-    {product.art.map((src, i) => {
-      const s = SPOTS[i];
-      const px = Math.round(size * s.size);
-      return (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          width={px}
-          height={px}
-          loading="lazy"
-          decoding="async"
-          className="absolute drop-shadow-[0_12px_18px_rgba(0,0,0,0.28)]"
-          style={{ left: s.left, top: s.top, width: px, height: px, transform: `rotate(${s.rotate}deg)`, zIndex: s.z }}
-        />
-      );
-    })}
-  </div>
-);
-
 /** Follow a product's home link: scroll to its section, or open its own site. */
 const follow = (e, product) => {
   if (!isExternal(product.href)) {
@@ -54,71 +24,94 @@ const follow = (e, product) => {
   }
 };
 
-/** Exclusion floats that keep text inside a slanted panel (see .slant in index.css). */
-const SEGMENTS = [0, 1, 2, 3];
-const Slants = () => SEGMENTS.map((k) => (
-  <React.Fragment key={k}>
-    <span className={`slant slant-l slant-${k}`} aria-hidden="true" />
-    <span className={`slant slant-r slant-${k}`} aria-hidden="true" />
-  </React.Fragment>
-));
+const WORDS = ['Save.', 'Trade.', 'Thrive.'];
+
+/** One product panel in the moving band. Copies after the first are hidden from assistive tech. */
+const Panel = ({ product: p, copy }) => (
+  <li
+    data-testid={copy ? undefined : `suite-${p.id}`}
+    className="suite-panel group text-white"
+    style={{ background: p.colors.bg }}
+    aria-hidden={copy || undefined}
+    inert={copy ? '' : undefined}
+  >
+    <div className="suite-panel-text">
+        <a
+          href={p.href}
+          onClick={(e) => follow(e, p)}
+          aria-label={p.name}
+          tabIndex={copy ? -1 : undefined}
+          className="suite-panel-link inline-block focus:outline-none"
+        >
+          <SuiteLogo product={p} size={44} />
+        </a>
+        <p className="mt-4 text-[1.2rem] leading-snug font-semibold">{p.short}</p>
+        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.95rem]">
+          {isExternal(p.href) && (
+            <span className="font-semibold underline underline-offset-4 decoration-white/40 group-hover:decoration-white" aria-hidden="true">
+              {p.hrefLabel}
+            </span>
+          )}
+          <Status product={p} />
+        </p>
+    </div>
+    <SuiteArt product={p} className="suite-panel-art" />
+  </li>
+);
 
 /**
- * The home page's opening. On wide screens the whole section is split by
- * slanted lines (60° to the bottom edge) into the four products; the corner
- * left at the top-left holds the title and the one at the bottom-right holds
- * the suite's three words. Narrow screens stack the same pieces.
+ * The home page's opening: the title and the suite's three words on top,
+ * then the products as a full-width band of panels slanted at 60° to the
+ * bottom edge, drifting slowly to the left. The band's own ends are slanted
+ * too; the corners they leave hold the pause button and a key to the four
+ * products. Hovering or focusing the band also pauses it.
  */
-export const SuiteHero = () => (
-  <section id="suite" aria-labelledby="suite-heading" className="suite-hero scroll-mt-16">
-    <h1 id="suite-heading" className="suite-title font-extrabold text-ink tracking-tight leading-[0.9]">
-      Kopkad{' '}
-      <br />
-      Suite
-    </h1>
+export const SuiteHero = () => {
+  const [paused, setPaused] = useState(false);
+  return (
+    <section id="suite" aria-labelledby="suite-heading" className="suite-hero scroll-mt-16">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-12 sm:pb-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
+        <h1 id="suite-heading" className="lg:col-span-8 font-extrabold text-ink tracking-tight leading-[0.88] text-[clamp(4.5rem,11vw,10rem)]">
+          Kopkad{' '}
+          <br />
+          Suite
+        </h1>
+        <ul className="lg:col-span-4 lg:pb-3" aria-label="What the suite is for">
+          {WORDS.map((w) => (
+            <li key={w} className="flex items-center gap-4 border-t-2 border-ink/15 py-3 first:border-t-0 lg:first:border-t-2">
+              <span className="w-3 h-3 rounded-sm bg-orange-500 rotate-45 flex-shrink-0" aria-hidden="true" />
+              <span className="font-extrabold text-ink tracking-tight text-[clamp(2rem,3.6vw,3rem)] leading-none">{w}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
-    <ul className="suite-band" aria-label="Products in the Kopkad Suite">
-      {SUITE_PRODUCTS.map((p, i) => (
-        <li
-          key={p.id}
-          data-testid={`suite-${p.id}`}
-          className="suite-panel group text-white"
-          style={{ background: p.colors.bg, '--i': i }}
+      <div className={`suite-marquee ${paused ? 'is-paused' : ''}`}>
+        <button
+          type="button"
+          onClick={() => setPaused((v) => !v)}
+          aria-pressed={paused}
+          className="suite-pause"
         >
-          <div className="suite-panel-flow">
-            <Slants />
-            <a
-              href={p.href}
-              onClick={(e) => follow(e, p)}
-              aria-label={p.name}
-              className="suite-panel-link inline-block focus:outline-none"
-            >
-              <SuiteLogo product={p} size={36} />
-            </a>
-            <p className="mt-3 text-[0.98rem] leading-snug font-medium">{p.short}</p>
-            <p className="mt-3 text-sm">
-              {isExternal(p.href) && (
-                <span className="font-semibold underline underline-offset-4 decoration-white/40 group-hover:decoration-white" aria-hidden="true">
-                  {p.hrefLabel}
-                </span>
-              )}
-            </p>
-            <p className="mt-3"><Status product={p} /></p>
-          </div>
-          <ArtCluster product={p} size={200} className="suite-panel-art" />
-        </li>
-      ))}
-    </ul>
-
-    <p className="suite-words font-extrabold text-ink tracking-tight leading-[1.02]">
-      Save.
-      <br />
-      Trade.
-      <br />
-      Thrive.
-    </p>
-  </section>
-);
+          {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+          <span className="sr-only">{paused ? 'Play the product band' : 'Pause the product band'}</span>
+        </button>
+        <div className="suite-window">
+          <ul className="suite-track" aria-label="Products in the Kopkad Suite">
+            {SUITE_PRODUCTS.map((p) => <Panel key={p.id} product={p} />)}
+            {SUITE_PRODUCTS.map((p) => <Panel key={`${p.id}-copy`} product={p} copy />)}
+          </ul>
+        </div>
+        <p className="suite-key" aria-hidden="true">
+          {SUITE_PRODUCTS.map((p) => (
+            <span key={p.id} className="w-3 h-3 rounded-full ring-2 ring-mist" style={{ background: p.colors.bg }} />
+          ))}
+          <span className="ml-2">{SUITE_PRODUCTS.length} products</span>
+        </p>
+      </div>
+    </section>
+  );
+};
 
 /**
  * A product's own section: what it is, what it offers, where to get it.
@@ -177,7 +170,7 @@ export const ProductSection = ({ product, flip = false }) => {
           </div>
         </div>
         <div className={`lg:col-span-5 flex justify-center ${flip ? 'lg:order-1' : ''}`}>
-          <ArtCluster product={p} size={360} className="max-w-full scale-[0.8] sm:scale-100" />
+          <SuiteArt product={p} className="w-full max-w-[26rem] h-auto" />
         </div>
       </div>
     </section>

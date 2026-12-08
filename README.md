@@ -14,12 +14,13 @@ Public marketing site for Kopkad. Deployed at the base domain `kopkad.ng`; the m
 
 ## The Kopkad Suite
 
-kopkad.ng is the suite's home. It opens with the suite (`src/landing/Suite.jsx`, `#suite`). On wide screens
-(≥1280px) the whole section is split by slanted lines (60° to the bottom edge; geometry in `src/index.css`) into the
-products, each in its own colours, logo (`src/landing/SuiteLogos.jsx`) and illustrations (`public/suite/`, Microsoft
-Fluent Emoji, MIT). The corner left at the top-left holds the title; the one at the bottom-right holds the three words.
-Narrower screens stack the same pieces. A panel opens the product's home page. Each product then has one short section
-(`#kopkad`, `#coopx`, `#runns`, `#dosebooks`), a suite FAQ and a contact band.
+kopkad.ng is the suite's home. It opens with the suite (`src/landing/Suite.jsx`, `#suite`): the title and three
+words on top, then a full-width band of product panels slanted at 60° to the bottom edge that drifts slowly to the
+left (geometry and motion in `src/index.css`). The band's ends are slanted too; their corners hold a pause button and
+a key to the products. Hover or focus also pauses it, and reduced-motion users get a still band. Each panel has the
+product's colours, logo (`src/landing/SuiteLogos.jsx`) and an illustration (`src/landing/SuiteIllustrations.jsx`, in
+the page's original flat style). Phones stack the panels. A panel opens the product's home page. Each product then has
+one short section (`#kopkad`, `#coopx`, `#runns`, `#dosebooks`), a suite FAQ and a contact band.
 
 Product detail lives on each product's own site. Kopkad's detailed sections (features, Wealth Builder, merchants,
 field agents, how it works) are on app.kopkad.ng; old links such as `kopkad.ng/#wealth-builder` are sent there

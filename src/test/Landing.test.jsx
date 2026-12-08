@@ -69,4 +69,15 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
     fireEvent.click(q);
     expect(q).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('lets people pause the moving product band, and hides its repeat from screen readers', () => {
+    render(<Landing />);
+    const pause = screen.getByRole('button', { name: 'Pause the product band' });
+    expect(pause).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(pause);
+    expect(screen.getByRole('button', { name: 'Play the product band' })).toHaveAttribute('aria-pressed', 'true');
+    const panels = document.querySelectorAll('.suite-panel');
+    expect(panels).toHaveLength(SUITE_PRODUCTS.length * 2);
+    expect([...panels].filter((li) => li.getAttribute('aria-hidden') === 'true')).toHaveLength(SUITE_PRODUCTS.length);
+  });
 });

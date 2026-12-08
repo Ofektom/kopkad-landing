@@ -1,4 +1,4 @@
-The 3D icons in og-image.jpg, og-blog.jpg and public/suite/*.webp (the Kopkad Suite illustrations) are from Microsoft Fluent Emoji. 3D icons from Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), MIT licence below.
+The 3D icons in og-image.jpg and og-blog.jpg are from Microsoft Fluent Emoji. 3D icons from Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), MIT licence below.
 
     MIT License
 

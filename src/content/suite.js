@@ -7,8 +7,7 @@
  * - `href`: its home page (its own site, or `#section` when it has none yet).
  * - `section`: the id of its section on this page.
  * - `colors`: the product's brand colours (`bg` panel and section, `accent`).
- * - `art`: 3D illustrations from Microsoft Fluent Emoji (MIT; public/suite/,
- *   licence in public/LICENSE-fluent-emoji.txt). Decorative only.
+ * Illustrations: src/landing/SuiteIllustrations.jsx.
  *
  * Status:
  * - 'live': people use it today.
@@ -26,7 +25,6 @@ export const COOP_URL = import.meta.env.VITE_COOP_URL || 'https://cooperative.ko
 export const RUNNS_URL = import.meta.env.VITE_RUNNS_URL || 'https://runns.kopkad.ng';
 
 const host = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
-const art = (...names) => names.map((n) => `/suite/${n}.webp`);
 
 export const SUITE_PRODUCTS = [
   {
@@ -40,7 +38,6 @@ export const SUITE_PRODUCTS = [
     hrefLabel: host(APP_URL),
     section: 'kopkad',
     colors: { bg: '#155e75', accent: '#fdba74' },
-    art: art('money_bag', 'chart_increasing', 'coin'),
     overview:
       'Kopkad shows you where your money goes and helps you grow it: Wealth Builder splits every income before you spend, '
       + 'your savings earn interest, and free money lessons teach the habits that build wealth.',
@@ -66,7 +63,6 @@ export const SUITE_PRODUCTS = [
     hrefLabel: host(COOP_URL),
     section: 'coopx',
     colors: { bg: '#431407', accent: '#fb923c' },
-    art: art('handshake', 'ledger', 'coin'),
     overview:
       'CoopX gives a cooperative society one place for its members, their money and its records, '
       + 'with a free yourname.kopkad.ng address from the day you sign up.',
@@ -90,7 +86,6 @@ export const SUITE_PRODUCTS = [
     hrefLabel: host(RUNNS_URL),
     section: 'runns',
     colors: { bg: '#075e54', accent: '#25d366' },
-    art: art('basket', 'tomato', 'motor_scooter', 'hot_pepper'),
     overview:
       'Send your market list and a verified agent near you buys it at the market and brings it to your gate. '
       + 'You approve any price change from your phone, and your money is held safe until you have your items.',
@@ -116,7 +111,6 @@ export const SUITE_PRODUCTS = [
     href: '#dosebooks',
     section: 'dosebooks',
     colors: { bg: '#312e81', accent: '#c7d2fe' },
-    art: art('pill', 'adhesive_bandage', 'calendar'),
     overview: 'Know what is on your shelf and what is about to expire. Starting with shops in Akwa Ibom.',
     offerings: [
       { title: 'Stock by batch', desc: 'Record every batch you receive, so you know what you have and where it came from.' },
