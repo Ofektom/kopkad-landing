@@ -9,7 +9,7 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Kopkad Suite');
   });
 
-  it('shows every product in the band, linking to its home page', () => {
+  it('shows every product as a card, linking to its home page', () => {
     render(<Landing />);
     const tile = (id) => screen.getByTestId(`suite-${id}`);
     expect(within(tile('kopkad')).getByRole('link', { name: 'Kopkad Wealth' })).toHaveAttribute('href', APP_URL);
@@ -73,36 +73,34 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
     expect(q).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('lets people pause the moving product band, and hides its repeat from screen readers', () => {
+  it('shows all four products at once on wider screens, with nothing hidden', () => {
     render(<Landing />);
-    const pause = screen.getByRole('button', { name: 'Pause the product band' });
-    expect(pause).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(pause);
-    expect(screen.getByRole('button', { name: 'Play the product band' })).toHaveAttribute('aria-pressed', 'true');
-    const panels = document.querySelectorAll('.suite-panel');
-    // each product once for screen readers, plus a hidden lead copy and a hidden repeat set
-    expect(panels).toHaveLength(SUITE_PRODUCTS.length * 2 + 1);
-    const hidden = [...panels].filter((li) => li.getAttribute('aria-hidden') === 'true');
-    expect(hidden).toHaveLength(SUITE_PRODUCTS.length + 1);
-    hidden.forEach((li) => expect(li).toHaveAttribute('inert'));
+    const cards = document.querySelectorAll('.suite-card');
+    expect(cards).toHaveLength(SUITE_PRODUCTS.length);
+    cards.forEach((li) => expect(li).not.toHaveAttribute('aria-hidden'));
   });
 
-  it('shows two whole products at a time and moves on one product every few seconds', () => {
+  it('on phones shows one product at a time, moves on every few seconds, and lets people pick or pause', () => {
+    const original = window.matchMedia;
+    window.matchMedia = (q) => ({ matches: q.includes('max-width: 767px'), addEventListener() {}, removeEventListener() {} });
     vi.useFakeTimers();
     try {
       render(<Landing />);
-      const on = () => [...document.querySelectorAll('.suite-panel.is-on')].map((li) => li.textContent);
-      expect(on()).toHaveLength(2);
-      const first = on();
-      act(() => { vi.advanceTimersByTime(6000); });
-      expect(on()).toHaveLength(2);
-      expect(on()[0]).toBe(first[1]);
-      fireEvent.click(screen.getByRole('button', { name: 'Pause the product band' }));
-      const paused = on();
-      act(() => { vi.advanceTimersByTime(18000); });
-      expect(on()).toEqual(paused);
+      const shown = () => [...document.querySelectorAll('.suite-card')].filter((li) => !li.hasAttribute('aria-hidden'));
+      expect(shown()).toHaveLength(1);
+      expect(shown()[0]).toHaveAttribute('data-testid', `suite-${SUITE_PRODUCTS[0].id}`);
+      act(() => { vi.advanceTimersByTime(5000); });
+      expect(shown()[0]).toHaveAttribute('data-testid', `suite-${SUITE_PRODUCTS[1].id}`);
+      fireEvent.click(screen.getByRole('button', { name: `Show ${SUITE_PRODUCTS[3].name}` }));
+      expect(shown()[0]).toHaveAttribute('data-testid', `suite-${SUITE_PRODUCTS[3].id}`);
+      fireEvent.click(screen.getByRole('button', { name: 'Pause the products' }));
+      expect(screen.getByRole('button', { name: 'Play the products' })).toHaveAttribute('aria-pressed', 'true');
+      act(() => { vi.advanceTimersByTime(20000); });
+      expect(shown()[0]).toHaveAttribute('data-testid', `suite-${SUITE_PRODUCTS[3].id}`);
+      shown().length && document.querySelectorAll('.suite-card[aria-hidden="true"]').forEach((li) => expect(li).toHaveAttribute('inert'));
     } finally {
       vi.useRealTimers();
+      window.matchMedia = original;
     }
   });
 });

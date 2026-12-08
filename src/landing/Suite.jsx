@@ -29,100 +29,75 @@ const follow = (e, product) => {
 const WORDS = ['save', 'trade', 'thrive'];
 
 /** One product panel in the moving band. Copies after the first are hidden from assistive tech. */
-const Panel = ({ product: p, copy, on }) => (
+/** One product card. On phones only the current card is shown; the others are hidden from everyone. */
+const Card = ({ product: p, hidden }) => (
   <li
-    data-testid={copy ? undefined : `suite-${p.id}`}
-    className={`suite-panel group text-white ${on ? 'is-on' : ''}`}
+    data-testid={`suite-${p.id}`}
+    className={`suite-card group text-white ${hidden ? '' : 'is-current'}`}
     style={{ background: p.colors.bg }}
-    aria-hidden={copy || undefined}
-    inert={copy || undefined}
+    aria-hidden={hidden || undefined}
+    inert={hidden || undefined}
   >
-    <div className="suite-panel-body">
-      <div className="suite-panel-text">
-        <a
-          href={p.href}
-          onClick={(e) => follow(e, p)}
-          aria-label={p.name}
-          tabIndex={copy ? -1 : undefined}
-          className="suite-panel-link inline-block focus:outline-none"
-        >
-          <SuiteLogo product={p} size={68} />
-        </a>
-        <p className="suite-panel-short font-semibold">{p.short}</p>
-        {p.status !== 'live' && (
-          <p className="mt-3 text-base">
-            <Status product={p} />
-          </p>
-        )}
-      </div>
-      <SuiteArt product={p} className="suite-panel-art" />
+    <div className="suite-card-text">
+      <a
+        href={p.href}
+        onClick={(e) => follow(e, p)}
+        aria-label={p.name}
+        className="suite-card-link inline-block focus:outline-none"
+      >
+        <SuiteLogo product={p} size={56} />
+      </a>
+      <p className="suite-card-short font-semibold">{p.short}</p>
+      {p.status !== 'live' && (
+        <p className="mt-3 text-base">
+          <Status product={p} />
+        </p>
+      )}
     </div>
+    <SuiteArt product={p} className="suite-card-art" />
   </li>
 );
 
 const COUNT = SUITE_PRODUCTS.length;
-const REST_MS = 6000;
-const SLIDE_MS = 1200;
+const SHOW_MS = 5000;
 
-/**
- * Which slide the band is on, advancing every few seconds unless paused,
- * hovered or focused, or the visitor prefers reduced motion. After the last
- * product the track is showing its repeat set; it then jumps back to the
- * start without animating, which looks the same.
- */
-const useBandStep = (stopped) => {
-  const [step, setStep] = useState(0);
-  const [instant, setInstant] = useState(false);
-  const [perScreen, setPerScreen] = useState(2);
-  const [still, setStill] = useState(false);
-
+/** True on phone-width screens, where the cards become a one-at-a-time carousel. */
+const usePhone = () => {
+  const [phone, setPhone] = useState(false);
+  const [calm, setCalm] = useState(false);
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
-    const wide = window.matchMedia('(min-width: 1024px)');
-    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => { setPerScreen(wide.matches ? 2 : 1); setStill(calm.matches); };
+    const narrow = window.matchMedia('(max-width: 767px)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => { setPhone(narrow.matches); setCalm(reduce.matches); };
     sync();
-    wide.addEventListener?.('change', sync);
-    calm.addEventListener?.('change', sync);
-    return () => { wide.removeEventListener?.('change', sync); calm.removeEventListener?.('change', sync); };
+    narrow.addEventListener?.('change', sync);
+    reduce.addEventListener?.('change', sync);
+    return () => { narrow.removeEventListener?.('change', sync); reduce.removeEventListener?.('change', sync); };
   }, []);
-
-  useEffect(() => {
-    if (stopped || still) return undefined;
-    const id = setInterval(() => setStep((s) => s + 1), REST_MS);
-    return () => clearInterval(id);
-  }, [stopped, still]);
-
-  useEffect(() => {
-    if (step < COUNT) return undefined;
-    const id = setTimeout(() => { setInstant(true); setStep(0); }, SLIDE_MS + 50);
-    return () => clearTimeout(id);
-  }, [step]);
-
-  useEffect(() => {
-    if (!instant) return undefined;
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => setInstant(false)));
-    return () => cancelAnimationFrame(id);
-  }, [instant]);
-
-  return { step, instant, perScreen, still };
+  return { phone, calm };
 };
 
 /**
  * The home page's opening, sized to fill the screen below the navbar: the
- * title and the suite's three words on top, then the products as a full-width
- * band of panels slanted at 60° to the bottom edge, drifting slowly to the
- * left one product at a time. Only the whole panels on screen show their
- * content; the neighbours in the corners show just their colour. Hovering or
- * focusing the band pauses it; the button beside the words pauses it for touch
- * and keyboard users.
+ * title and the suite's three words on top, then the four products as static
+ * cards side by side, and a bar closing the section. On phones the cards are
+ * a carousel: one card at a time, fading into the next every few seconds
+ * (not when the visitor prefers reduced motion), with dots to pick a product
+ * and a pause button.
  */
 export const SuiteHero = () => {
+  const { phone, calm } = usePhone();
+  const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
-  const { step, instant, perScreen, still } = useBandStep(paused || held);
-  // Track positions: 0 is the lead copy, 1…COUNT the products, then the repeat set.
-  const isOn = (pos) => still || (pos > step && pos <= step + perScreen);
+
+  useEffect(() => {
+    if (!phone || calm || paused || held) return undefined;
+    const id = setInterval(() => setCurrent((c) => (c + 1) % COUNT), SHOW_MS);
+    return () => clearInterval(id);
+  }, [phone, calm, paused, held]);
+
   return (
     <section id="suite" aria-labelledby="suite-heading" className="suite-hero scroll-mt-16">
       <div className="suite-top max-w-7xl mx-auto px-5 sm:px-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
@@ -131,15 +106,44 @@ export const SuiteHero = () => {
           <br />
           Suite
         </h1>
-        <div className="flex items-center gap-4 lg:pb-3">
-          <ul className="suite-words" aria-label="What the suite is for">
-            {WORDS.map((w, i) => (
-              <li key={w}>
-                {i > 0 && <span className="suite-dot" aria-hidden="true" />}
-                {w}
-              </li>
+        <ul className="suite-words lg:pb-3" aria-label="What the suite is for">
+          {WORDS.map((w, i) => (
+            <li key={w}>
+              {i > 0 && <span className="suite-dot" aria-hidden="true" />}
+              {w}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div
+        className="suite-cards-wrap"
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+        onTouchStart={() => setHeld(true)}
+        onTouchEnd={() => setHeld(false)}
+      >
+        <ul
+          className="suite-cards"
+          aria-label="Products in the Kopkad Suite"
+          aria-live={phone && (paused || calm) ? 'polite' : 'off'}
+        >
+          {SUITE_PRODUCTS.map((p, i) => <Card key={p.id} product={p} hidden={phone && i !== current} />)}
+        </ul>
+        <div className="suite-carousel-controls">
+          <div className="flex items-center gap-1" role="group" aria-label="Choose a product">
+            {SUITE_PRODUCTS.map((p, i) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setCurrent(i)}
+                aria-label={`Show ${p.name}`}
+                aria-current={i === current ? 'true' : undefined}
+                className="suite-pick"
+                style={{ '--pick': p.colors.bg }}
+              />
             ))}
-          </ul>
+          </div>
           <button
             type="button"
             onClick={() => setPaused((v) => !v)}
@@ -147,29 +151,11 @@ export const SuiteHero = () => {
             className="suite-pause"
           >
             {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
-            <span className="sr-only">{paused ? 'Play the product band' : 'Pause the product band'}</span>
+            <span className="sr-only">{paused ? 'Play the products' : 'Pause the products'}</span>
           </button>
         </div>
       </div>
-
-      <div
-        className="suite-marquee"
-        onMouseEnter={() => setHeld(true)}
-        onMouseLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
-      >
-        <ul
-          className={`suite-track ${instant ? 'is-instant' : ''}`}
-          style={{ transform: `translateX(calc(${-step} * var(--step)))` }}
-          aria-label="Products in the Kopkad Suite"
-        >
-          {/* A copy of the last product fills the left corner, so the first one starts fully in view. */}
-          <Panel key="lead-copy" product={SUITE_PRODUCTS[COUNT - 1]} copy on={isOn(0)} />
-          {SUITE_PRODUCTS.map((p, i) => <Panel key={p.id} product={p} on={isOn(i + 1)} />)}
-          {SUITE_PRODUCTS.map((p, i) => <Panel key={`${p.id}-copy`} product={p} copy on={isOn(COUNT + i + 1)} />)}
-        </ul>
-      </div>
+      <div className="suite-bar" aria-hidden="true" />
     </section>
   );
 };
