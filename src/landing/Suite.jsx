@@ -45,9 +45,9 @@ const Panel = ({ product: p, copy }) => (
           tabIndex={copy ? -1 : undefined}
           className="suite-panel-link inline-block focus:outline-none"
         >
-          <SuiteLogo product={p} size={44} />
+          <SuiteLogo product={p} size={56} />
         </a>
-        <p className="mt-4 text-[1.2rem] leading-snug font-semibold">{p.short}</p>
+        <p className="suite-panel-short font-semibold">{p.short}</p>
         {p.status !== 'live' && (
           <p className="mt-3 text-[0.95rem]">
             <Status product={p} />
