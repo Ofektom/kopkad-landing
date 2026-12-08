@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+// The suite words' rounded font, Latin letters only, bundled with the site.
+import '@fontsource/m-plus-rounded-1c/latin-800.css';
 import { SUITE_PRODUCTS, SUITE_CONTACT } from '../content/suite';
 import { SuiteLogo } from './SuiteLogos.jsx';
 import { SuiteArt } from './SuiteIllustrations.jsx';
@@ -24,7 +26,7 @@ const follow = (e, product) => {
   }
 };
 
-const WORDS = ['Save.', 'Trade.', 'Thrive.'];
+const WORDS = ['save', 'trade', 'thrive'];
 
 /** One product panel in the moving band. Copies after the first are hidden from assistive tech. */
 const Panel = ({ product: p, copy }) => (
@@ -33,7 +35,7 @@ const Panel = ({ product: p, copy }) => (
     className="suite-panel group text-white"
     style={{ background: p.colors.bg }}
     aria-hidden={copy || undefined}
-    inert={copy ? '' : undefined}
+    inert={copy || undefined}
   >
     <div className="suite-panel-text">
         <a
@@ -46,68 +48,61 @@ const Panel = ({ product: p, copy }) => (
           <SuiteLogo product={p} size={44} />
         </a>
         <p className="mt-4 text-[1.2rem] leading-snug font-semibold">{p.short}</p>
-        <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.95rem]">
-          {isExternal(p.href) && (
-            <span className="font-semibold underline underline-offset-4 decoration-white/40 group-hover:decoration-white" aria-hidden="true">
-              {p.hrefLabel}
-            </span>
-          )}
-          <Status product={p} />
-        </p>
+        {p.status !== 'live' && (
+          <p className="mt-3 text-[0.95rem]">
+            <Status product={p} />
+          </p>
+        )}
     </div>
     <SuiteArt product={p} className="suite-panel-art" />
   </li>
 );
 
 /**
- * The home page's opening: the title and the suite's three words on top,
- * then the products as a full-width band of panels slanted at 60° to the
- * bottom edge, drifting slowly to the left. The band's own ends are slanted
- * too; the corners they leave hold the pause button and a key to the four
- * products. Hovering or focusing the band also pauses it.
+ * The home page's opening, sized to fill the screen below the navbar: the
+ * title and the suite's three words on top, then the products as a full-width
+ * band of panels slanted at 60° to the bottom edge, drifting slowly to the
+ * left. Hovering or focusing the band pauses it; the button beside the words
+ * pauses it for touch and keyboard users.
  */
 export const SuiteHero = () => {
   const [paused, setPaused] = useState(false);
   return (
     <section id="suite" aria-labelledby="suite-heading" className="suite-hero scroll-mt-16">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-12 sm:pb-14 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
-        <h1 id="suite-heading" className="font-extrabold text-ink tracking-tight leading-[0.88] text-[clamp(4.5rem,11vw,10rem)]">
+      <div className="suite-top max-w-7xl mx-auto px-5 sm:px-8 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+        <h1 id="suite-heading" className="suite-title font-extrabold text-ink tracking-tight">
           Kopkad{' '}
           <br />
           Suite
         </h1>
-        <ul className="flex flex-nowrap items-center gap-x-3 sm:gap-x-4 lg:pb-4 whitespace-nowrap" aria-label="What the suite is for">
-          {WORDS.map((w, i) => (
-            <li key={w} className="flex items-center gap-3 sm:gap-4">
-              {i > 0 && <span className="w-2.5 h-2.5 rounded-[2px] bg-ink rotate-45 flex-shrink-0" aria-hidden="true" />}
-              <span className="font-extrabold text-orange-600 tracking-tight text-[clamp(1.75rem,3.3vw,3.25rem)] leading-none">{w}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="flex items-center gap-4 lg:pb-3">
+          <ul className="suite-words" aria-label="What the suite is for">
+            {WORDS.map((w, i) => (
+              <li key={w}>
+                {i > 0 && <span className="suite-dot" aria-hidden="true" />}
+                {w}
+              </li>
+            ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => setPaused((v) => !v)}
+            aria-pressed={paused}
+            className="suite-pause"
+          >
+            {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+            <span className="sr-only">{paused ? 'Play the product band' : 'Pause the product band'}</span>
+          </button>
+        </div>
       </div>
 
       <div className={`suite-marquee ${paused ? 'is-paused' : ''}`}>
-        <button
-          type="button"
-          onClick={() => setPaused((v) => !v)}
-          aria-pressed={paused}
-          className="suite-pause"
-        >
-          {paused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
-          <span className="sr-only">{paused ? 'Play the product band' : 'Pause the product band'}</span>
-        </button>
-        <div className="suite-window">
-          <ul className="suite-track" aria-label="Products in the Kopkad Suite">
-            {SUITE_PRODUCTS.map((p) => <Panel key={p.id} product={p} />)}
-            {SUITE_PRODUCTS.map((p) => <Panel key={`${p.id}-copy`} product={p} copy />)}
-          </ul>
-        </div>
-        <p className="suite-key" aria-hidden="true">
-          {SUITE_PRODUCTS.map((p) => (
-            <span key={p.id} className="w-3 h-3 rounded-full ring-2 ring-mist" style={{ background: p.colors.bg }} />
-          ))}
-          <span className="ml-2">{SUITE_PRODUCTS.length} products</span>
-        </p>
+        <ul className="suite-track" aria-label="Products in the Kopkad Suite">
+          {/* A copy of the last product fills the left edge, so the first one starts fully in view. */}
+          <Panel key="lead-copy" product={SUITE_PRODUCTS[SUITE_PRODUCTS.length - 1]} copy />
+          {SUITE_PRODUCTS.map((p) => <Panel key={p.id} product={p} />)}
+          {SUITE_PRODUCTS.map((p) => <Panel key={`${p.id}-copy`} product={p} copy />)}
+        </ul>
       </div>
     </section>
   );

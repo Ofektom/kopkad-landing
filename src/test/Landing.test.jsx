@@ -80,7 +80,10 @@ describe('kopkad.ng home: the Kopkad Suite', () => {
     fireEvent.click(pause);
     expect(screen.getByRole('button', { name: 'Play the product band' })).toHaveAttribute('aria-pressed', 'true');
     const panels = document.querySelectorAll('.suite-panel');
-    expect(panels).toHaveLength(SUITE_PRODUCTS.length * 2);
-    expect([...panels].filter((li) => li.getAttribute('aria-hidden') === 'true')).toHaveLength(SUITE_PRODUCTS.length);
+    // each product once for screen readers, plus a hidden lead copy and a hidden repeat set
+    expect(panels).toHaveLength(SUITE_PRODUCTS.length * 2 + 1);
+    const hidden = [...panels].filter((li) => li.getAttribute('aria-hidden') === 'true');
+    expect(hidden).toHaveLength(SUITE_PRODUCTS.length + 1);
+    hidden.forEach((li) => expect(li).toHaveAttribute('inert'));
   });
 });
