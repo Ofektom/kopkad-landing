@@ -199,11 +199,11 @@ export const ProductSection = ({ product, flip = false }) => {
 
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-4">
             {p.mail ? (
-              <button type="button" onClick={mail} className={primary} style={{ background: p.colors.accent, color: p.colors.bg }}>
+              <button type="button" onClick={mail} className={primary} style={{ background: p.colors.accent, color: p.colors.onAccent || p.colors.bg }}>
                 {p.cta}
               </button>
             ) : (
-              <a href={p.href} className={primary} style={{ background: p.colors.accent, color: p.colors.bg }}>
+              <a href={p.href} className={primary} style={{ background: p.colors.accent, color: p.colors.onAccent || p.colors.bg }}>
                 {p.cta}
               </a>
             )}
