@@ -83,7 +83,8 @@ const Footer = () => {
                         <MapPin className="text-cyan-400 mt-1 flex-shrink-0" size={12} />
                         <span className="leading-relaxed">
                           4A Akpabio Street,<br />
-                          Uyo, Akwa Ibom State
+                          Uyo, Akwa Ibom State 520221,<br />
+                          Nigeria
                         </span>
                       </div>
                     ) : isPhone ? (
@@ -94,11 +95,19 @@ const Footer = () => {
                         </a>
                       </div>
                     ) : isEmail ? (
-                      <div className="flex items-center gap-2 text-sm">
-                        <Mail className="text-cyan-400" size={12} />
-                        <a href="mailto:support@kopkad.ng" className="hover:text-cyan-400 transition-colors">
-                          support@kopkad.ng
-                        </a>
+                      <div className="flex flex-col gap-1 text-sm">
+                        <span className="flex items-center gap-2">
+                          <Mail className="text-cyan-400" size={12} />
+                          <a href="mailto:support@kopkad.ng" className="hover:text-cyan-400 transition-colors">
+                            support@kopkad.ng
+                          </a>
+                        </span>
+                        <span className="flex items-center gap-2">
+                          <Mail className="text-cyan-400" size={12} />
+                          <a href="mailto:info@kopkad.ng" className="hover:text-cyan-400 transition-colors">
+                            info@kopkad.ng
+                          </a>
+                        </span>
                       </div>
                     ) : (
                       <button onClick={action} className="text-sm hover:text-cyan-400 transition-colors text-left">
@@ -124,13 +133,13 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-gray-800 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        {/* Legal identity: exactly as on the CAC certificate and status report (business verification
+            checks that the website names the same company, number and address as the documents). */}
+        <div className="border-t border-gray-800 pt-5 flex flex-col gap-1.5 text-xs text-center sm:text-left">
           <p>© {new Date().getFullYear()} Kopkad Technology Systems Ltd. All rights reserved.</p>
           <p>
-            Powered by{' '}
-            <a href="https://ofektomtechnologies.com" className="text-cyan-400 hover:text-cyan-300 transition-colors">
-              Ofektom Technologies
-            </a>
+            KOPKAD TECHNOLOGY SYSTEMS LTD · RC 9920179 · A private company limited by shares, registered with the
+            Corporate Affairs Commission of Nigeria · 4A Akpabio Street, Uyo, Akwa Ibom State 520221, Nigeria
           </p>
         </div>
       </div>

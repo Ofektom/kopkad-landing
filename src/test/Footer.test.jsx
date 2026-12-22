@@ -89,8 +89,9 @@ describe('Footer', () => {
 
   it('renders the physical address text', () => {
     renderFooter();
-    expect(screen.getByText(/4A Akpabio Street/)).toBeInTheDocument();
-    expect(screen.getByText(/Uyo, Akwa Ibom State/)).toBeInTheDocument();
+    // The Contact column and the legal line both carry the registered address.
+    expect(screen.getAllByText(/4A Akpabio Street/)).toHaveLength(2);
+    expect(screen.getAllByText(/Uyo, Akwa Ibom State 520221/)).toHaveLength(2);
   });
 
   it('renders a working tel: link for the phone number', () => {
@@ -128,11 +129,20 @@ describe('Footer', () => {
     expect(screen.getByText(new RegExp(`© ${year} Kopkad`))).toBeInTheDocument();
   });
 
-  it('renders the Ofektom Technologies credit link pointing to the correct URL', () => {
+  it('shows the legal name, RC number and registered address as on the CAC documents', () => {
     renderFooter();
-    expect(screen.getByRole('link', { name: 'Ofektom Technologies' })).toHaveAttribute(
-      'href',
-      'https://ofektomtechnologies.com'
-    );
+    expect(
+      screen.getByText(/KOPKAD TECHNOLOGY SYSTEMS LTD · RC 9920179 · .*4A Akpabio Street, Uyo, Akwa Ibom State 520221, Nigeria/)
+    ).toBeInTheDocument();
+  });
+
+  it('names no other company in the footer', () => {
+    renderFooter();
+    expect(screen.queryByText(/Ofektom/)).not.toBeInTheDocument();
+  });
+
+  it('renders a working mailto: link for the company email', () => {
+    renderFooter();
+    expect(screen.getByText('info@kopkad.ng').closest('a')).toHaveAttribute('href', 'mailto:info@kopkad.ng');
   });
 });
